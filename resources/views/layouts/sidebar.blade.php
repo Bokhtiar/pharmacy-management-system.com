@@ -6,6 +6,9 @@
         @can('user.manage')
             <x-nav-link route="staff.index" active="staff.*">Staff</x-nav-link>
         @endcan
+        @can('role.manage')
+            <x-nav-link route="roles.edit" active="roles.*">Roles</x-nav-link>
+        @endcan
     </nav>
 
     <div class="sidebar-user">
