@@ -21,16 +21,16 @@ docker compose up -d --build
 On the first start this installs the packages, creates `.env` and runs the migrations. Then set `ADMIN_EMAIL`, `ADMIN_PHONE` and `ADMIN_PASSWORD` (at least 8 characters) in `.env` and create the default data:
 
 ```bash
-docker compose exec -u www-data app php artisan db:seed
+docker compose exec app as-app php artisan db:seed
 ```
 
 - Application: http://localhost:1300
 - phpMyAdmin: http://localhost:1301
-- Tests: `docker compose exec -u www-data app php artisan test`
+- Tests: `docker compose exec app as-app php artisan test`
 
 The `scheduler` container marks expired batches every hour and makes the daily backup at the time set in Shop settings. Backups are saved in `storage/app/private/backups`; uploaded logos, prescriptions and receipts in `storage/app` are not part of them.
 
-After an update, run `docker compose up -d --build`, then `docker compose exec -u www-data app php artisan migrate` and `db:seed` again. Seeding only adds what is missing.
+After an update, run `docker compose up -d --build`, then `docker compose exec app as-app php artisan migrate` and `db:seed` again. Seeding only adds what is missing.
 
 ## Contents
 

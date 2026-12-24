@@ -39,7 +39,7 @@ services:
         UID: ${UID:-1000}
         GID: ${GID:-1000}
     restart: unless-stopped
-    entrypoint: ["runuser", "-u", "www-data", "--", "php", "artisan", "schedule:work"]
+    entrypoint: ["as-app", "php", "artisan", "schedule:work"]
     volumes:
       - .:/var/www/html
     depends_on:

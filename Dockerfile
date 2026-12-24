@@ -13,7 +13,17 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
-ENV COMPOSER_HOME=/tmp/composer
+ENV COMPOSER_HOME=/tmp/composer COMPOSER_ALLOW_SUPERUSER=1
+
+# Run a command as the owner of the project files. Docker Engine shows them as the
+# host user (www-data here); Docker Desktop on Linux shows them as root.
+COPY --chmod=755 <<'EOF' /usr/local/bin/as-app
+#!/bin/bash
+if [ "$(stat -c %u /var/www/html)" = 0 ]; then
+    exec "$@"
+fi
+exec runuser -u www-data -- "$@"
+EOF
 
 # Serve Laravel's public/ directory and allow its .htaccess
 COPY <<'EOF' /etc/apache2/sites-available/000-default.conf
@@ -34,7 +44,7 @@ COPY --chmod=755 <<'EOF' /usr/local/bin/laravel-entrypoint
 set -euo pipefail
 
 APP=/var/www/html
-as_app() { runuser -u www-data -- "$@"; }
+as_app() { as-app "$@"; }
 
 configure_env() {
     as_app cp .env.example .env
@@ -76,6 +86,13 @@ cd "$APP"
 [ -L public/storage ] || as_app php artisan storage:link
 
 echo "==> Laravel is ready: ${SETUP_APP_URL}"
+
+# Apache refuses to run as root, so on Docker Desktop use Laravel's own server.
+if [ "$(stat -c %u "$APP")" = 0 ] && [ "${1:-}" = apache2-foreground ]; then
+    export PHP_CLI_SERVER_WORKERS=4
+    exec php artisan serve --host=0.0.0.0 --port=80 --no-reload
+fi
+
 exec docker-php-entrypoint "$@"
 EOF
 
