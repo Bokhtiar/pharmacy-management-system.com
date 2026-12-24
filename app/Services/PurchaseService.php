@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\BatchStatus;
-use App\Enums\PaymentMethod;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\PurchaseStatus;
 use App\Enums\StockMovementType;
@@ -76,8 +75,7 @@ class PurchaseService
 
             if ($paid > 0) {
                 $this->supplierService->record($purchase->supplier_id, SupplierLedgerType::Payment, $paid, 0, $actor->id, [
-                    'payment_method' => PaymentMethod::from($data['payment_method']),
-                    'transaction_ref' => $data['transaction_ref'] ?? null,
+                    ...$this->supplierService->paymentDetails($data, $actor),
                     'reference_id' => $purchase->id,
                 ]);
             }

@@ -49,6 +49,7 @@
             @csrf
             <x-field name="amount" label="Amount" type="number" :value="$supplier->current_due" required min="0.01" :max="$supplier->current_due" step="0.01" />
             <x-select name="payment_method" label="Method" :options="\App\Enums\PaymentMethod::options(\App\Enums\PaymentMethod::forSuppliers())" required />
+            <x-checkbox name="from_drawer" label="Cash is taken from my cash drawer" />
             <x-field name="transaction_ref" label="Transaction or cheque number" maxlength="100" />
             <x-field name="notes" label="Notes" maxlength="1000" />
             <button type="submit" class="button">Save payment</button>

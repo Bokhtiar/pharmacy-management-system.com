@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
 
 class SupplierService
 {
+    public function __construct(private readonly ShiftService $shiftService) {}
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -44,11 +46,28 @@ class SupplierService
             }
 
             return $this->record($supplier->id, SupplierLedgerType::Payment, $amount, 0, $actor->id, [
-                'payment_method' => PaymentMethod::from($data['payment_method']),
-                'transaction_ref' => $data['transaction_ref'] ?? null,
+                ...$this->paymentDetails($data, $actor),
                 'notes' => $data['notes'] ?? null,
             ]);
         });
+    }
+
+    /**
+     * Cash taken from the drawer is linked to the open shift, so closing it adds up.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function paymentDetails(array $data, User $actor): array
+    {
+        $method = PaymentMethod::from($data['payment_method']);
+        $fromDrawer = $method === PaymentMethod::Cash && ($data['from_drawer'] ?? false);
+
+        return [
+            'payment_method' => $method,
+            'transaction_ref' => $data['transaction_ref'] ?? null,
+            'shift_id' => $fromDrawer ? $this->shiftService->requireOpen($actor)->id : null,
+        ];
     }
 
     /**

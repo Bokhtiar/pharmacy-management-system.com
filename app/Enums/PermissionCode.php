@@ -11,6 +11,7 @@ enum PermissionCode: string
     case PurchaseCreate = 'purchase.create';
     case StockAdjust = 'stock.adjust';
     case StockAuditApprove = 'stock.audit_approve';
+    case ReportView = 'report.view';
     case ReportProfit = 'report.profit';
     case SettingsManage = 'settings.manage';
     case UserManage = 'user.manage';
@@ -31,6 +32,7 @@ enum PermissionCode: string
             self::PurchaseCreate => 'Record purchases (stock-in)',
             self::StockAdjust => 'Adjust stock for damage, loss or expiry',
             self::StockAuditApprove => 'Approve physical stock audits',
+            self::ReportView => 'View reports and all cash shifts',
             self::ReportProfit => 'View profit reports',
             self::SettingsManage => 'Change shop settings',
             self::UserManage => 'Manage staff accounts',

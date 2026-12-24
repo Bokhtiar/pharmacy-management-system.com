@@ -39,6 +39,7 @@
                 <x-field name="tax_amount" label="Invoice VAT" type="number" value="0" min="0" step="0.01" />
                 <x-field name="paid_amount" label="Paid now" type="number" value="0" min="0" step="0.01" />
                 <x-select name="payment_method" label="Payment method" :options="\App\Enums\PaymentMethod::options(\App\Enums\PaymentMethod::forSuppliers())" required />
+            <x-checkbox name="from_drawer" label="Cash is taken from my cash drawer" />
                 <x-field name="transaction_ref" label="Transaction or cheque number" maxlength="100" />
                 <x-field name="notes" label="Notes" maxlength="1000" />
             </div>

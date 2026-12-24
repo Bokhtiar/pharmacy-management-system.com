@@ -3,6 +3,12 @@
 
     <nav aria-label="Main">
         <x-nav-link route="home">Home</x-nav-link>
+        @can('pos.create')
+            <x-nav-link route="customers.index" active="customers.*">Customers</x-nav-link>
+        @endcan
+        @canany(['pos.create', 'report.view'])
+            <x-nav-link route="shifts.index" active="shifts.*">Cash shifts</x-nav-link>
+        @endcanany
         @can('catalog.manage')
             <x-nav-link route="medicines.index" active="medicines.*">Medicines</x-nav-link>
             <x-nav-link route="masters.index" :params="['type' => 'manufacturers']" active="masters.*">Catalog setup</x-nav-link>

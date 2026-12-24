@@ -6,11 +6,14 @@ use App\Http\Controllers\BatchController;
 use App\Http\Controllers\Catalog\MasterController;
 use App\Http\Controllers\Catalog\MedicineController;
 use App\Http\Controllers\Catalog\MedicineTransferController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\Purchasing\PurchaseController;
 use App\Http\Controllers\Purchasing\PurchaseOrderController;
 use App\Http\Controllers\Purchasing\PurchaseReturnController;
 use App\Http\Controllers\Purchasing\SupplierController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\ShopSettingController;
 use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +66,18 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
 
     Route::middleware('permission:purchase.create,stock.adjust')->group(function () {
         Route::resource('batches', BatchController::class)->only(['index', 'show']);
+    });
+
+    Route::middleware('permission:pos.create')->group(function () {
+        Route::resource('customers', CustomerController::class);
+        Route::post('/customers/{customer}/payments', [CustomerController::class, 'collect'])->name('customers.collect');
+        Route::post('/prescriptions', [PrescriptionController::class, 'store'])->name('prescriptions.store');
+        Route::get('/prescriptions/{prescription}/file', [PrescriptionController::class, 'file'])->name('prescriptions.file');
+    });
+
+    Route::middleware('permission:pos.create,report.view')->group(function () {
+        Route::resource('shifts', ShiftController::class)->only(['index', 'store', 'show']);
+        Route::patch('/shifts/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');
     });
 
     Route::resource('staff', StaffController::class)->except('show')->parameters(['staff' => 'staff'])->middleware('permission:user.manage');

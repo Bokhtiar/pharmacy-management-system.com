@@ -27,6 +27,7 @@ class PurchaseRequest extends FormRequest
             'tax_amount' => ['nullable', ...$money],
             'paid_amount' => ['nullable', ...$money],
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)->only(PaymentMethod::forSuppliers())],
+            'from_drawer' => ['sometimes', 'boolean'],
             'transaction_ref' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:1000'],
             ...$this->medicineLineRules(),

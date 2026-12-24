@@ -83,7 +83,7 @@
 ---
 
 ## Milestone 4: Customers, Prescriptions & Cash Register Shifts
-**Status:** `[ ] Pending`  
+**Status:** `[x] Done`  
 **Tables:** `customers`, `prescriptions`, `customer_ledger`, `cash_register_shifts`
 
 ### Scope
@@ -99,9 +99,9 @@
   - Shift Open/Close modal + Shift History table showing Expected vs Actual Cash & Variance.
 
 ### Definition of Done (Verify Before Commit)
-- [ ] Cannot open a second shift while one is already `OPEN`.
-- [ ] Collecting ৳500 cash due from a customer reduces `customers.current_due`, adds a `PAYMENT_RECEIVED` ledger row, and increases shift `expected_cash` by ৳500.
-- [ ] Prescription image/PDF uploads and previews cleanly.
+- [x] Cannot open a second shift while one is already `OPEN`.
+- [x] Collecting ৳500 cash due from a customer reduces `customers.current_due`, adds a `PAYMENT_RECEIVED` ledger row, and increases shift `expected_cash` by ৳500.
+- [x] Prescription image/PDF uploads and previews cleanly.
 
 ---
 
