@@ -1,0 +1,17 @@
+<aside class="sidebar">
+    <p class="brand">{{ config('app.name') }}</p>
+
+    <nav aria-label="Main">
+        <x-nav-link route="home">Home</x-nav-link>
+    </nav>
+
+    <div class="sidebar-user">
+        <strong>{{ auth()->user()->full_name }}</strong>
+        <span class="muted">{{ ucfirst(auth()->user()->role->name) }}</span>
+        <x-nav-link route="password.edit">Change password</x-nav-link>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="button button-secondary">Log out</button>
+        </form>
+    </div>
+</aside>

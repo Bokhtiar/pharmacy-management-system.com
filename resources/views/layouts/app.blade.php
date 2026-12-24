@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title') | {{ config('app.name') }}</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="shell">
+        @include('layouts.sidebar')
+        <main id="content" class="content">
+            <h1>@yield('title')</h1>
+
+            @if (session('status'))
+                <div class="alert alert-success" role="status">{{ session('status') }}</div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-error" role="alert">Please correct the errors below and try again.</div>
+            @endif
+
+            @yield('content')
+        </main>
+    </div>
+    <script src="{{ asset('js/app.js') }}" defer></script>
+</body>
+</html>
