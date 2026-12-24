@@ -8,6 +8,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->definePermissionGates();
         $this->configureRateLimiting();
+        Paginator::defaultView('pagination.app');
     }
 
     /**
