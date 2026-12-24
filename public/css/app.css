@@ -141,3 +141,23 @@ dialog h2 { margin: 0; }
 kbd { padding: 0 .3rem; border: 1px solid currentcolor; border-radius: 4px; font-size: .75em; opacity: .75; }
 [hidden] { display: none !important; }
 @media (max-width: 64rem) { .pos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Dashboard and reports */
+.quick-actions { margin-bottom: 1rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.tile { display: flex; flex-direction: column; margin: 0 !important; color: inherit; text-decoration: none; }
+.tile strong { font-size: 1.5rem; }
+.tile span, .tile small { color: var(--muted); }
+.dashboard-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+.dashboard-lists .card { margin: 0; }
+.dashboard-lists h2, .chart h2 { margin: 0 0 .5rem; }
+.chart-area { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; max-height: 20rem; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.chart-grid { stroke: var(--border); stroke-width: 1; }
+.chart-bar { fill: var(--brand); pointer-events: none; }
+.chart-hit { fill: transparent; }
+[data-tip]:hover .chart-hit { fill: #e6eeeb; }
+.chart-tip { position: absolute; padding: .3rem .6rem; border-radius: 4px; background: var(--text); color: #fff; font-size: .875rem; white-space: nowrap; pointer-events: none; transform: translate(-50%, -100%); }
+.button[aria-current] { border-color: var(--brand); color: var(--brand); }
+summary { cursor: pointer; }

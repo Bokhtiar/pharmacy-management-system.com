@@ -7,6 +7,7 @@ use App\Http\Controllers\Catalog\MasterController;
 use App\Http\Controllers\Catalog\MedicineController;
 use App\Http\Controllers\Catalog\MedicineTransferController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\PosController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Purchasing\PurchaseController;
 use App\Http\Controllers\Purchasing\PurchaseOrderController;
 use App\Http\Controllers\Purchasing\PurchaseReturnController;
 use App\Http\Controllers\Purchasing\SupplierController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SaleReturnController;
@@ -32,7 +34,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
-    Route::view('/', 'welcome')->name('home');
+    Route::get('/', DashboardController::class)->name('home');
 
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
@@ -134,6 +136,13 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         Route::delete('/expense-categories/{category}', [ExpenseCategoryController::class, 'destroy'])->name('expense-categories.destroy');
         Route::resource('expenses', ExpenseController::class)->except('show');
         Route::get('/expenses/{expense}/receipt', [ExpenseController::class, 'receipt'])->name('expenses.receipt');
+    });
+
+    Route::middleware('permission:report.view,report.profit')->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/{type}', [ReportController::class, 'show'])->name('reports.show');
+        Route::get('/reports/{type}/export', [ReportController::class, 'export'])->name('reports.export');
+        Route::get('/reports/{type}/print', [ReportController::class, 'print'])->name('reports.print');
     });
 
     Route::resource('staff', StaffController::class)->except('show')->parameters(['staff' => 'staff'])->middleware('permission:user.manage');

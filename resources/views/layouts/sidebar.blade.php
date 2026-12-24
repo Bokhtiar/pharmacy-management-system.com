@@ -2,7 +2,7 @@
     <p class="brand">{{ config('app.name') }}</p>
 
     <nav aria-label="Main">
-        <x-nav-link route="home">Home</x-nav-link>
+        <x-nav-link route="home">Dashboard</x-nav-link>
         @can('pos.create')
             <x-nav-link route="pos">POS</x-nav-link>
         @endcan
@@ -39,6 +39,9 @@
             <x-nav-link route="purchase-returns.index" active="purchase-returns.*">Purchase returns</x-nav-link>
             <x-nav-link route="suppliers.index" active="suppliers.*">Suppliers</x-nav-link>
         @endcan
+        @canany(['report.view', 'report.profit'])
+            <x-nav-link route="reports.index" active="reports.*">Reports</x-nav-link>
+        @endcanany
         @can('user.manage')
             <x-nav-link route="staff.index" active="staff.*">Staff</x-nav-link>
         @endcan

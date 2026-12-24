@@ -190,7 +190,7 @@
 ---
 
 ## Milestone 8: Dashboard, Reports & Export (PDF / Excel)
-**Status:** `[ ] Pending`  
+**Status:** `[x] Done`  
 **Tables:** Read-only aggregations across all transactional tables
 
 ### Scope
@@ -210,9 +210,9 @@
   - Dedicated Reports Hub with date pickers, filters, summary totals, and Export PDF / Export Excel buttons.
 
 ### Definition of Done (Verify Before Commit)
-- [ ] Net P&L matches manual verification: `(Sales - Returns) - Net COGS - Expenses - Wastage Loss`.
-- [ ] Changing a medicine's future purchase price does NOT alter past P&L numbers.
-- [ ] Every report exports cleanly to both PDF and Excel.
+- [x] Net P&L matches manual verification: `(Sales - Returns) - Net COGS - Expenses - Wastage Loss`.
+- [x] Changing a medicine's future purchase price does NOT alter past P&L numbers.
+- [x] Every report exports cleanly to both PDF and Excel.
 
 ---
 
