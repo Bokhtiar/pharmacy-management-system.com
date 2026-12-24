@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Enums;
+
+enum PermissionCode: string
+{
+    case PosCreate = 'pos.create';
+    case PosVoid = 'pos.void';
+    case PosReturnNoInvoice = 'pos.return_no_invoice';
+    case PurchaseCreate = 'purchase.create';
+    case StockAdjust = 'stock.adjust';
+    case StockAuditApprove = 'stock.audit_approve';
+    case ReportProfit = 'report.profit';
+    case SettingsManage = 'settings.manage';
+    case UserManage = 'user.manage';
+    case RoleManage = 'role.manage';
+
+    public function module(): string
+    {
+        return explode('.', $this->value)[0];
+    }
+
+    public function description(): string
+    {
+        return match ($this) {
+            self::PosCreate => 'Create sales at the POS',
+            self::PosVoid => 'Void completed sales',
+            self::PosReturnNoInvoice => 'Accept returns without an invoice',
+            self::PurchaseCreate => 'Record purchases (stock-in)',
+            self::StockAdjust => 'Adjust stock for damage, loss or expiry',
+            self::StockAuditApprove => 'Approve physical stock audits',
+            self::ReportProfit => 'View profit reports',
+            self::SettingsManage => 'Change shop settings',
+            self::UserManage => 'Manage staff accounts',
+            self::RoleManage => 'Manage role permissions and discount limits',
+        };
+    }
+}
