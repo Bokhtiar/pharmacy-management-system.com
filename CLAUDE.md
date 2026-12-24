@@ -7,6 +7,21 @@
 - Target: secure, maintainable, production-grade applications.
 - Treat the existing repository as the source of truth. Inspect it before proposing structural changes.
 
+## Project documents (read before any work)
+- `ROADMAP.md` decides what to build and in which order. Work on one milestone at a time, stay within its scope, and check every item in its Definition of Done.
+- `SCHEMA.md` is the single source of truth for the database. Follow its tables, columns, constraints, Section 0 invariants, and Section 8 transaction recipes exactly.
+- Follow the matching files in `.claude/rules/` and `.claude/skills/`.
+- If these documents conflict with each other or with a request, stop and ask. Do not change `SCHEMA.md` or a milestone's scope without approval.
+- Set a milestone's status in `ROADMAP.md` to done only after its whole Definition of Done has been verified.
+
+## Git and GitHub workflow (mandatory)
+- Commit and push to `origin` after every small, complete change. Do not collect unrelated work into one large commit.
+- One commit is one logical change, with a clear message: `type(scope): summary`, for example `feat(auth): record failed logins`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`.
+- Before each commit, review the diff and run the relevant tests. Do not push code that is known to be broken.
+- Never commit `.env`, secrets, database dumps, `vendor/`, or `node_modules/`. Do commit `composer.lock`.
+- Pull before starting work. Never force-push or rewrite pushed history without explicit approval.
+- Report the commit and whether the push succeeded. If a push is not possible, say so clearly.
+
 ## Mandatory working principles
 1. Understand before changing: inspect relevant routes, controllers, services, models, migrations, views, tests, configuration, and installed package versions.
 2. Preserve established conventions unless there is a clear reason to improve them.

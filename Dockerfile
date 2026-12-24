@@ -47,7 +47,11 @@ configure_env() {
         -e "s|^#? ?DB_USERNAME=.*|DB_USERNAME=${SETUP_DB_USERNAME}|" \
         -e "s|^#? ?DB_PASSWORD=.*|DB_PASSWORD=${SETUP_DB_PASSWORD}|" \
         .env
-    as_app php artisan key:generate --force
+    # If setup fails, drop the new .env so the next start tries again
+    if ! as_app php artisan key:generate --force || ! as_app php artisan migrate --force; then
+        rm -f .env
+        exit 1
+    fi
 }
 
 if [ ! -f "$APP/artisan" ]; then
@@ -58,7 +62,6 @@ if [ ! -f "$APP/artisan" ]; then
     as_app composer create-project "laravel/laravel:^13.0" "$BUILD" --prefer-dist --no-interaction --no-scripts
     cd "$BUILD"
     configure_env
-    as_app php artisan migrate --force
     # artisan goes last: it marks the install as complete
     tar -C "$BUILD" --exclude=./artisan -cf - . | as_app tar -C "$APP" --skip-old-files -xf -
     as_app cp -p "$BUILD/artisan" "$APP/artisan"
