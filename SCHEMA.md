@@ -52,6 +52,7 @@
 | `email` | VARCHAR(150) | UNIQUE, NOT NULL |
 | `phone` | VARCHAR(30) | NOT NULL |
 | `password_hash` | VARCHAR(255) | NOT NULL |
+| `remember_token` | VARCHAR(100) | NULL ("Remember me" login) |
 | `is_active` | BOOLEAN | NOT NULL, DEFAULT true |
 | `last_login_at` | TIMESTAMP | NULL |
 | `created_at` | TIMESTAMP | NOT NULL |
@@ -62,7 +63,8 @@
 | Column | Type | Constraints / Notes |
 |---|---|---|
 | `id` | BIGINT / UUID | PK |
-| `user_id` | FK → `users.id` | NOT NULL, INDEX |
+| `user_id` | FK → `users.id` | NULL, INDEX (NULL = failed login with an unknown email) |
+| `attempted_email` | VARCHAR(150) | NULL (email typed in a failed login) |
 | `event_type` | ENUM | `LOGIN_SUCCESS`, `LOGIN_FAILED`, `LOGOUT` |
 | `ip_address` | VARCHAR(64) | NULL |
 | `user_agent` | TEXT | NULL |
