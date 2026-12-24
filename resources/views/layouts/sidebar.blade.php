@@ -3,6 +3,9 @@
 
     <nav aria-label="Main">
         <x-nav-link route="home">Home</x-nav-link>
+        @can('user.manage')
+            <x-nav-link route="staff.index" active="staff.*">Staff</x-nav-link>
+        @endcan
     </nav>
 
     <div class="sidebar-user">
