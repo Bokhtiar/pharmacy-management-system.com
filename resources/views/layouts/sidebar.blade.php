@@ -23,6 +23,16 @@
         @canany(['purchase.create', 'stock.adjust'])
             <x-nav-link route="batches.index" active="batches.*">Stock</x-nav-link>
         @endcanany
+        @can('stock.adjust')
+            <x-nav-link route="expiry.index" active="expiry.*">Expiry</x-nav-link>
+            <x-nav-link route="adjustments.index" active="adjustments.*">Adjustments</x-nav-link>
+        @endcan
+        @canany(['stock.adjust', 'stock.audit_approve'])
+            <x-nav-link route="stock-audits.index" active="stock-audits.*">Stock audits</x-nav-link>
+        @endcanany
+        @can('expense.manage')
+            <x-nav-link route="expenses.index" active="expenses.*">Expenses</x-nav-link>
+        @endcan
         @can('purchase.create')
             <x-nav-link route="purchases.index" active="purchases.*">Purchases</x-nav-link>
             <x-nav-link route="purchase-orders.index" active="purchase-orders.*">Purchase orders</x-nav-link>

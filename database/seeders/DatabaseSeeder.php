@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             AdminUserSeeder::class,
             ShopSettingSeeder::class,
+            ExpenseCategorySeeder::class,
         ]);
     }
 }

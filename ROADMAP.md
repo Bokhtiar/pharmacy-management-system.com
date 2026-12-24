@@ -166,7 +166,7 @@
 ---
 
 ## Milestone 7: Expiry Alerts, Stock Adjustments, Physical Audits & Expenses
-**Status:** `[ ] Pending`  
+**Status:** `[x] Done`  
 **Tables:** `stock_adjustments`, `stock_audits`, `stock_audit_items`, `expense_categories`, `expenses`
 
 ### Scope
@@ -183,9 +183,9 @@
   - Expenses page with category filter & monthly total.
 
 ### Definition of Done (Verify Before Commit)
-- [ ] Writing off expired batch sets its `qty_available` to 0, logs `EXPIRY_WRITEOFF` movement, and records accurate `loss_value`.
-- [ ] Approving a Physical Audit adjusts batch quantities to match physical count and creates `AUDIT_CORRECTION` movements.
-- [ ] Cash expense paid from register reduces shift `expected_cash` accurately.
+- [x] Writing off expired batch sets its `qty_available` to 0, logs `EXPIRY_WRITEOFF` movement, and records accurate `loss_value`.
+- [x] Approving a Physical Audit adjusts batch quantities to match physical count and creates `AUDIT_CORRECTION` movements.
+- [x] Cash expense paid from register reduces shift `expected_cash` accurately.
 
 ---
 

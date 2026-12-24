@@ -38,6 +38,14 @@ enum PaymentMethod: string
     }
 
     /**
+     * @return list<self>
+     */
+    public static function forExpenses(): array
+    {
+        return [self::Cash, self::Bank, self::Bkash, self::Nagad];
+    }
+
+    /**
      * @param  list<self>  $methods
      * @return array<string, string>
      */

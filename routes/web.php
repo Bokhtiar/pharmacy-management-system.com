@@ -7,6 +7,8 @@ use App\Http\Controllers\Catalog\MasterController;
 use App\Http\Controllers\Catalog\MedicineController;
 use App\Http\Controllers\Catalog\MedicineTransferController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\ExpenseCategoryController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\Purchasing\PurchaseController;
@@ -19,6 +21,9 @@ use App\Http\Controllers\SaleReturnController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\ShopSettingController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\Stock\AdjustmentController;
+use App\Http\Controllers\Stock\ExpiryController;
+use App\Http\Controllers\Stock\StockAuditController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -108,6 +113,27 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         Route::get('/sales/{sale}/invoice', [SaleController::class, 'invoice'])->name('sales.invoice');
         Route::resource('shifts', ShiftController::class)->only(['index', 'store', 'show']);
         Route::patch('/shifts/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');
+    });
+
+    Route::middleware('permission:stock.adjust')->group(function () {
+        Route::get('/expiry', [ExpiryController::class, 'index'])->name('expiry.index');
+        Route::post('/expiry/check', [ExpiryController::class, 'check'])->name('expiry.check');
+        Route::post('/expiry/write-off', [ExpiryController::class, 'writeOff'])->name('expiry.write-off');
+        Route::resource('adjustments', AdjustmentController::class)->only(['index', 'store']);
+    });
+
+    Route::middleware('permission:stock.adjust,stock.audit_approve')->group(function () {
+        Route::resource('stock-audits', StockAuditController::class)->only(['index', 'store', 'show', 'update']);
+        Route::patch('/stock-audits/{stock_audit}/cancel', [StockAuditController::class, 'cancel'])->name('stock-audits.cancel');
+        Route::patch('/stock-audits/{stock_audit}/approve', [StockAuditController::class, 'approve'])->middleware('permission:stock.audit_approve')->name('stock-audits.approve');
+    });
+
+    Route::middleware('permission:expense.manage')->group(function () {
+        Route::post('/expense-categories', [ExpenseCategoryController::class, 'store'])->name('expense-categories.store');
+        Route::put('/expense-categories/{category}', [ExpenseCategoryController::class, 'update'])->name('expense-categories.update');
+        Route::delete('/expense-categories/{category}', [ExpenseCategoryController::class, 'destroy'])->name('expense-categories.destroy');
+        Route::resource('expenses', ExpenseController::class)->except('show');
+        Route::get('/expenses/{expense}/receipt', [ExpenseController::class, 'receipt'])->name('expenses.receipt');
     });
 
     Route::resource('staff', StaffController::class)->except('show')->parameters(['staff' => 'staff'])->middleware('permission:user.manage');

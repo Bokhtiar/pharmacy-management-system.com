@@ -11,6 +11,7 @@ use App\Enums\SupplierLedgerType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\CashRegisterShift;
 use App\Models\CustomerLedgerEntry;
+use App\Models\Expense;
 use App\Models\SalePayment;
 use App\Models\SaleReturn;
 use App\Models\SupplierLedgerEntry;
@@ -102,6 +103,7 @@ class ShiftService
                 ->where('entry_type', CustomerLedgerType::PaymentReceived)->where('payment_method', PaymentMethod::Cash)->sum('credit')),
             'Refunded in cash' => -Money::cents(SaleReturn::where('shift_id', $shift->id)
                 ->whereIn('refund_method', [RefundMethod::Cash, RefundMethod::ExchangeWithCashBack])->sum('cash_refunded')),
+            'Expenses in cash' => -Money::cents(Expense::where('shift_id', $shift->id)->where('payment_method', PaymentMethod::Cash)->sum('amount')),
             'Paid to suppliers in cash' => -Money::cents(SupplierLedgerEntry::where('shift_id', $shift->id)
                 ->where('entry_type', SupplierLedgerType::Payment)->where('payment_method', PaymentMethod::Cash)->sum('debit')),
         ];

@@ -12,7 +12,23 @@
             <div><dt>Cost / base unit</dt><dd>{{ $batch->purchase_price_base }}</dd></div>
             <div><dt>MRP / base unit</dt><dd>{{ $batch->mrp_base }}</dd></div>
         </dl>
+        @can('stock.adjust')
+            <button type="button" class="button button-secondary" data-open-dialog="adjust-dialog" @disabled($batch->qty_available === 0)>Adjust stock</button>
+        @endcan
     </div>
+
+    @can('stock.adjust')
+        <x-dialog id="adjust-dialog" title="Remove stock" :open="$errors->hasAny(['reason_type', 'quantity', 'notes', 'stock'])">
+            <form method="POST" action="{{ route('adjustments.store') }}">
+                @csrf
+                <input type="hidden" name="batch_id" value="{{ $batch->id }}">
+                <x-select name="reason_type" label="Reason" :options="collect(\App\Enums\AdjustmentReason::cases())->mapWithKeys(fn ($reason) => [$reason->value => $reason->label()])" :value="$batch->isExpired() ? 'EXPIRED_WRITEOFF' : 'DAMAGE'" required />
+                <x-field name="quantity" :label="'Quantity ('.$batch->medicine->base_unit_name.')'" type="number" min="1" :max="$batch->qty_available" required />
+                <x-field name="notes" label="Notes" maxlength="1000" />
+                <button type="submit" class="button">Remove from stock</button>
+            </form>
+        </x-dialog>
+    @endcan
     <h2>Stock movements</h2>
     <div class="card table-wrap">
         <table>
