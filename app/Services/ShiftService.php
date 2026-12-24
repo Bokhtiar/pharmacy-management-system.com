@@ -4,11 +4,13 @@ namespace App\Services;
 
 use App\Enums\CustomerLedgerType;
 use App\Enums\PaymentMethod;
+use App\Enums\SaleStatus;
 use App\Enums\ShiftStatus;
 use App\Enums\SupplierLedgerType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\CashRegisterShift;
 use App\Models\CustomerLedgerEntry;
+use App\Models\SalePayment;
 use App\Models\SupplierLedgerEntry;
 use App\Models\User;
 use App\Support\Money;
@@ -92,6 +94,8 @@ class ShiftService
     {
         return [
             'Opening cash' => Money::cents($shift->opening_cash),
+            'Cash sales' => Money::cents(SalePayment::where('payment_method', PaymentMethod::Cash)
+                ->whereRelation('sale', fn ($query) => $query->where('shift_id', $shift->id)->whereIn('status', SaleStatus::sold()))->sum('amount')),
             'Due collected in cash' => Money::cents(CustomerLedgerEntry::where('shift_id', $shift->id)
                 ->where('entry_type', CustomerLedgerType::PaymentReceived)->where('payment_method', PaymentMethod::Cash)->sum('credit')),
             'Paid to suppliers in cash' => -Money::cents(SupplierLedgerEntry::where('shift_id', $shift->id)

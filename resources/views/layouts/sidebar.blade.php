@@ -4,6 +4,12 @@
     <nav aria-label="Main">
         <x-nav-link route="home">Home</x-nav-link>
         @can('pos.create')
+            <x-nav-link route="pos">POS</x-nav-link>
+        @endcan
+        @canany(['pos.create', 'report.view'])
+            <x-nav-link route="sales.index" active="sales.*">Sales</x-nav-link>
+        @endcanany
+        @can('pos.create')
             <x-nav-link route="customers.index" active="customers.*">Customers</x-nav-link>
         @endcan
         @canany(['pos.create', 'report.view'])

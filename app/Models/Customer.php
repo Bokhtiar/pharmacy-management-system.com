@@ -23,6 +23,14 @@ class Customer extends Model
     }
 
     /**
+     * @return HasMany<Sale, $this>
+     */
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Sale::class);
+    }
+
+    /**
      * @return HasMany<Prescription, $this>
      */
     public function prescriptions(): HasMany

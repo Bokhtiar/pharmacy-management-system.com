@@ -106,7 +106,7 @@
 ---
 
 ## Milestone 5: POS & Billing (FEFO, Split Payment, Hold/Resume, Print)
-**Status:** `[ ] Pending`  
+**Status:** `[x] Done`  
 **Tables:** `sales`, `sale_items`, `sale_payments` (integrates `medicine_batches`, `stock_movements`, `customer_ledger`, `prescriptions`, `cash_register_shifts`)
 
 ### Scope
@@ -128,10 +128,10 @@
   - Sales History list & Invoice Detail view.
 
 ### Definition of Done (Verify Before Commit)
-- [ ] Selling `2 Strips + 3 Pieces` deducts `23` base units from earliest-expiring batch (FEFO).
-- [ ] Expired batch is strictly blocked from sale.
-- [ ] Split payment (e.g., ৳500 Cash + ৳300 bKash + ৳200 Due) saves properly and updates customer due by ৳200.
-- [ ] Held bill does NOT deduct stock until resumed and completed.
+- [x] Selling `2 Strips + 3 Pieces` deducts `23` base units from earliest-expiring batch (FEFO).
+- [x] Expired batch is strictly blocked from sale.
+- [x] Split payment (e.g., ৳500 Cash + ৳300 bKash + ৳200 Due) saves properly and updates customer due by ৳200.
+- [x] Held bill does NOT deduct stock until resumed and completed.
 
 ---
 

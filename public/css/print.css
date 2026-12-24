@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 4mm; background: #fff; color: #000; font: 12px/1.4 system-ui, "Noto Sans Bengali", sans-serif; }
+h1 { margin: 0; font-size: 1.4em; }
+p { margin: .2em 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .25em; text-align: left; vertical-align: top; }
+.number { text-align: right; white-space: nowrap; }
+.totals { display: grid; grid-template-columns: 1fr auto; gap: .15em 1em; margin: .75em 0; }
+.totals dd { margin: 0; text-align: right; }
+.center { text-align: center; }
+.logo { max-width: 40mm; max-height: 20mm; }
+.void { padding: .25em; border: 2px solid #000; font-weight: 700; text-align: center; }
+.print-button { margin-bottom: 1em; padding: .5em 1.25em; font: inherit; }
+.receipt thead, .receipt .items { border-top: 1px dashed #000; border-bottom: 1px dashed #000; }
+.a4 { max-width: 210mm; padding: 12mm; font-size: 13px; }
+.a4 header { display: flex; justify-content: space-between; gap: 2em; margin-bottom: 1.5em; }
+.a4 .items th, .a4 .items td { border: 1px solid #999; }
+.a4 .totals { max-width: 80mm; margin-left: auto; }
+.a4 thead { display: table-header-group; }
+@media print { .print-button { display: none; } body, .a4 { max-width: none; padding: 0; } }

@@ -52,6 +52,11 @@ class MedicineBatch extends Model
         return $this->expiry_date->lessThanOrEqualTo(today());
     }
 
+    public function isSellable(): bool
+    {
+        return $this->status === BatchStatus::Active && $this->qty_available > 0 && ! $this->isExpired();
+    }
+
     /**
      * @return array<string, string>
      */

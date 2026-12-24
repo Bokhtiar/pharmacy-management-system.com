@@ -117,3 +117,27 @@ dialog h2 { margin: 0; }
 .prescriptions .card { display: flex; flex-direction: column; margin: 0; color: inherit; text-decoration: none; }
 .prescriptions img, .file-icon { width: 100%; height: 8rem; margin-bottom: .5rem; border-radius: 4px; background: #e6eeeb; object-fit: cover; }
 .file-icon { display: grid; place-items: center; font-weight: 700; }
+
+/* POS */
+.pos { display: grid; grid-template-columns: minmax(16rem, 2fr) minmax(24rem, 3fr); gap: 1rem; align-items: start; }
+.pos > .card { margin: 0; }
+.pos-results { max-height: 65vh; overflow-y: auto; }
+.pos-medicine { display: flex; width: 100%; flex-direction: column; margin-bottom: .5rem; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pos-medicine:hover:enabled, .pos-medicine:focus-visible { border-color: var(--brand); background: #eef6f3; }
+.pos-medicine:disabled { background: #eceff0; cursor: not-allowed; }
+.pos-medicine .badge { align-self: start; }
+.pos-alternatives { margin: 0 0 .75rem 1rem; padding-left: .75rem; border-left: 3px solid var(--brand); }
+.pos-alternatives p { margin: 0 0 .35rem; font-weight: 600; }
+.pos-cart td { padding: .4rem; vertical-align: top; }
+.pos-cart td input, .pos-cart td select { min-width: 5rem; }
+.pos-customer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.pos-discount { max-width: 16rem; margin-top: 1rem; }
+.totals .grand { font-size: 1.4rem; font-weight: 700; }
+.pos-pay { padding: .75rem 1.75rem; font-size: 1.1rem; }
+.pay-total { font-size: 1.3rem; }
+.payment-row { display: flex; gap: .5rem; margin-bottom: .5rem; }
+.payment-row [data-amount] { min-width: 7rem; }
+.held-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+kbd { padding: 0 .3rem; border: 1px solid currentcolor; border-radius: 4px; font-size: .75em; opacity: .75; }
+[hidden] { display: none !important; }
+@media (max-width: 64rem) { .pos { grid-template-columns: minmax(0, 1fr); } }

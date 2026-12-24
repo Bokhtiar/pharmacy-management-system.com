@@ -40,6 +40,21 @@
     </div>
     {{ $ledger->links() }}
 
+    <h2>Purchase history</h2>
+    <div class="card table-wrap">
+        <table>
+            <thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col" class="number">Total</th><th scope="col" class="number">Due</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+                @forelse ($sales as $sale)
+                    <tr><td><a href="{{ route('sales.show', $sale) }}">{{ $sale->invoice_no }}</a></td><td>{{ $sale->sold_at->format('d M Y, h:i A') }}</td><td class="number">{{ $sale->grand_total }}</td><td class="number">{{ $sale->due_amount }}</td><td>{{ $sale->status->label() }}</td></tr>
+                @empty
+                    <tr><td colspan="5">No purchases yet.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    {{ $sales->links() }}
+
     <h2>Prescriptions</h2>
     <div class="prescriptions">
         @forelse ($prescriptions as $prescription)

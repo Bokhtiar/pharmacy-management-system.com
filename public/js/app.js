@@ -4,6 +4,9 @@
 document.addEventListener('submit', (event) => {
     const form = event.target;
 
+    // Forms sent in the background handle their own buttons.
+    if (event.defaultPrevented) return;
+
     if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
         event.preventDefault();
         return;

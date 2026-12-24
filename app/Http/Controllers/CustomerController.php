@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SaleStatus;
 use App\Http\Requests\Customers\CollectPaymentRequest;
 use App\Http\Requests\Customers\CustomerRequest;
 use App\Models\Customer;
+use App\Models\Prescription;
 use App\Services\CustomerService;
 use App\Services\ShiftService;
 use App\Support\Money;
@@ -56,6 +58,7 @@ class CustomerController extends Controller
             'customer' => $customer,
             'ledger' => $customer->ledger()->with('creator')->latest('id')->paginate(20, pageName: 'ledger'),
             'prescriptions' => $customer->prescriptions()->latest('id')->limit(50)->get(),
+            'sales' => $customer->sales()->whereIn('status', SaleStatus::sold())->latest('id')->paginate(20, pageName: 'sales'),
             'hasShift' => $shiftService->current($request->user()) !== null,
         ]);
     }
@@ -88,6 +91,17 @@ class CustomerController extends Controller
         $entry = $customerService->collect($customer, $request->validated(), $request->user());
 
         return redirect()->route('customers.show', $customer)->with('status', "Payment of {$entry->credit} has been recorded.");
+    }
+
+    /**
+     * Lets the POS screen reuse a prescription that was uploaded before.
+     */
+    public function prescriptions(Customer $customer): JsonResponse
+    {
+        return response()->json(['data' => $customer->prescriptions()->latest('id')->limit(20)->get()->map(fn (Prescription $prescription): array => [
+            'id' => $prescription->id,
+            'label' => trim(($prescription->doctor_name ?? 'Prescription').' '.($prescription->prescription_date ?? $prescription->created_at)->format('d M Y')),
+        ])]);
     }
 
     /**

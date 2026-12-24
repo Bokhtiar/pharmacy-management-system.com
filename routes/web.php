@@ -7,12 +7,14 @@ use App\Http\Controllers\Catalog\MasterController;
 use App\Http\Controllers\Catalog\MedicineController;
 use App\Http\Controllers\Catalog\MedicineTransferController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\PosController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\Purchasing\PurchaseController;
 use App\Http\Controllers\Purchasing\PurchaseOrderController;
 use App\Http\Controllers\Purchasing\PurchaseReturnController;
 use App\Http\Controllers\Purchasing\SupplierController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\ShopSettingController;
 use App\Http\Controllers\StaffController;
@@ -75,7 +77,23 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         Route::get('/prescriptions/{prescription}/file', [PrescriptionController::class, 'file'])->name('prescriptions.file');
     });
 
+    Route::middleware('permission:pos.create')->group(function () {
+        Route::get('/pos', [PosController::class, 'index'])->name('pos');
+        Route::get('/pos/medicines', [PosController::class, 'medicines'])->name('pos.medicines');
+        Route::post('/pos/quote', [PosController::class, 'quote'])->name('pos.quote');
+        Route::post('/pos/sales', [PosController::class, 'store'])->name('pos.store');
+        Route::get('/pos/held', [PosController::class, 'held'])->name('pos.held');
+        Route::post('/pos/held', [PosController::class, 'hold'])->name('pos.hold');
+        Route::delete('/pos/held/{sale}', [PosController::class, 'discard'])->name('pos.discard');
+        Route::get('/customers/{customer}/prescriptions', [CustomerController::class, 'prescriptions'])->name('customers.prescriptions');
+    });
+
+    Route::post('/sales/{sale}/void', [SaleController::class, 'void'])->middleware('permission:pos.void')->name('sales.void');
+
     Route::middleware('permission:pos.create,report.view')->group(function () {
+        Route::resource('sales', SaleController::class)->only(['index', 'show']);
+        Route::get('/sales/{sale}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
+        Route::get('/sales/{sale}/invoice', [SaleController::class, 'invoice'])->name('sales.invoice');
         Route::resource('shifts', ShiftController::class)->only(['index', 'store', 'show']);
         Route::patch('/shifts/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');
     });
