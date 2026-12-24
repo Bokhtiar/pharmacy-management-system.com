@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PermissionCode;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -48,6 +49,16 @@ class User extends Authenticatable
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
+    }
+
+    public function hasPermission(PermissionCode $permission): bool
+    {
+        return $this->role->permissions->contains('code', $permission->value);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role->isAdmin();
     }
 
     /**

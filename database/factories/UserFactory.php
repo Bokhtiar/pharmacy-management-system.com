@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\RoleName;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -34,6 +35,16 @@ class UserFactory extends Factory
             'remember_token' => Str::random(10),
             'is_active' => true,
         ];
+    }
+
+    /**
+     * Give the user one of the seeded roles.
+     */
+    public function withRole(RoleName $role): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role_id' => Role::where('name', $role->value)->firstOrFail()->id,
+        ]);
     }
 
     /**

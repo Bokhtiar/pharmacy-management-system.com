@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Enums\PermissionCode;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -26,7 +29,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->definePermissionGates();
         $this->configureRateLimiting();
+    }
+
+    /**
+     * Make every permission code usable with Gate, @can and $user->can().
+     */
+    private function definePermissionGates(): void
+    {
+        foreach (PermissionCode::cases() as $permission) {
+            Gate::define($permission->value, fn (User $user): bool => $user->hasPermission($permission));
+        }
     }
 
     private function configureRateLimiting(): void
