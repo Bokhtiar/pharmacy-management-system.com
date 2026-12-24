@@ -12,6 +12,22 @@ cp -R CLAUDE.md .claude /path/to/your-laravel-project/
 
 If the destination already contains `.claude/` or `CLAUDE.md`, merge the files rather than overwriting existing project-specific instructions.
 
+## Run the pharmacy application
+
+```bash
+docker compose up -d --build
+```
+
+On the first start this installs the packages, creates `.env` and runs the migrations. Then set `ADMIN_EMAIL`, `ADMIN_PHONE` and `ADMIN_PASSWORD` (at least 8 characters) in `.env` and create the default data:
+
+```bash
+docker compose exec -u www-data app php artisan db:seed
+```
+
+- Application: http://localhost:1300
+- phpMyAdmin: http://localhost:1301
+- Tests: `docker compose exec -u www-data app php artisan test`
+
 ## Contents
 
 - `CLAUDE.md`: project-wide instructions and workflow.

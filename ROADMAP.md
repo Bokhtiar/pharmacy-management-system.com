@@ -6,7 +6,7 @@
 ---
 
 ## Milestone 1: Foundation, Auth, RBAC & Shop Settings
-**Status:** `[ ] Pending`  
+**Status:** `[x] Done`  
 **Tables:** `roles`, `permissions`, `role_permissions`, `users`, `user_login_logs`, `shop_settings`, `audit_logs`
 
 ### Scope
@@ -24,9 +24,9 @@
   - Shop Settings page.
 
 ### Definition of Done (Verify Before Commit)
-- [ ] Admin can log in; failed & successful logins appear in `user_login_logs`.
-- [ ] Cashier role is blocked (403) from admin-only endpoints (e.g., updating `shop_settings`).
-- [ ] Updating shop settings persists and logs an entry in `audit_logs`.
+- [x] Admin can log in; failed & successful logins appear in `user_login_logs`.
+- [x] Cashier role is blocked (403) from admin-only endpoints (e.g., updating `shop_settings`).
+- [x] Updating shop settings persists and logs an entry in `audit_logs`.
 
 ---
 
