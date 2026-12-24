@@ -3,6 +3,8 @@
 @section('title', 'Shop settings')
 
 @section('content')
+    @include('settings.tabs')
+
     <form method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="card form">
         @csrf
         @method('PUT')

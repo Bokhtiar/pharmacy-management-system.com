@@ -16,7 +16,7 @@ function updateTotals() {
     const grandTotal = subtotal - number(form.elements.discount_amount) + number(form.elements.tax_amount);
     form.querySelector('[data-subtotal]').textContent = subtotal.toFixed(2);
     form.querySelector('[data-grand-total]').textContent = grandTotal.toFixed(2);
-    form.querySelector('[data-due]').textContent = (grandTotal - number(form.elements.paid_amount)).toFixed(2);
+    form.querySelector('[data-due]').textContent = (form.querySelector('input[type=checkbox][name=pay_full]').checked ? 0 : grandTotal - number(form.elements.paid_amount)).toFixed(2);
 }
 
 form.addEventListener('input', updateTotals);

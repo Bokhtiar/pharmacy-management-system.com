@@ -36,15 +36,13 @@
                     </table>
                 </div>
                 <p class="muted" data-cart-empty>The cart is empty.</p>
-                <div class="alert alert-error" role="alert" data-error hidden></div>
-
-                <div data-prescription hidden>
-                    <p>This cart needs a prescription. <strong data-prescription-label>None attached.</strong></p>
+                <div class="pos-rx" data-prescription hidden>
+                    <p><span data-prescription-reason></span> <strong data-prescription-label>Attach one, then press Pay.</strong></p>
                     <button type="button" class="button button-secondary" data-open-dialog="prescription-dialog">Attach prescription</button>
                 </div>
 
                 <div class="field pos-discount">
-                    <label for="invoice-discount">Invoice discount</label>
+                    <label for="invoice-discount">Invoice discount (amount, not %)</label>
                     <input id="invoice-discount" type="number" min="0" step="0.01" value="0">
                     <p class="hint">Your limit is {{ $maxDiscount }}% including line discounts.</p>
                 </div>
@@ -54,6 +52,7 @@
                     <dt>VAT</dt><dd data-tax>0.00</dd>
                     <dt class="grand">Total</dt><dd class="grand" data-total>0.00</dd>
                 </dl>
+                <div class="alert alert-error" role="alert" data-error hidden></div>
                 <div class="actions">
                     <button type="button" class="button pos-pay" data-pay disabled>Pay <kbd>F9</kbd></button>
                     <button type="button" class="button button-secondary" data-hold disabled>Hold <kbd>F8</kbd></button>
@@ -79,6 +78,7 @@
             </x-dialog>
 
             <x-dialog id="prescription-dialog" title="Prescription">
+                <p class="alert alert-error" data-prescription-reason></p>
                 <div data-saved-prescriptions></div>
                 <form data-prescription-form>
                     <div class="field"><label for="rx-file">Image or PDF</label><input id="rx-file" name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></div>

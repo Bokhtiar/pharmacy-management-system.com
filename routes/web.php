@@ -28,6 +28,7 @@ use App\Http\Controllers\StaffController;
 use App\Http\Controllers\Stock\AdjustmentController;
 use App\Http\Controllers\Stock\ExpiryController;
 use App\Http\Controllers\Stock\StockAuditController;
+use App\Http\Controllers\Stock\StockController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -42,15 +43,16 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
 
-    Route::middleware('permission:catalog.manage')->group(function () {
-        Route::prefix('catalog/{type}')->name('masters.')->controller(MasterController::class)->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::post('/', 'store')->name('store');
-            Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
-            Route::put('/{id}', 'update')->whereNumber('id')->name('update');
-            Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
-        });
+    // The controller checks the permission of the chosen list.
+    Route::prefix('system-settings/{type}')->name('masters.')->controller(MasterController::class)->middleware('permission:catalog.manage,expense.manage')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+    });
 
+    Route::middleware('permission:catalog.manage')->group(function () {
         Route::get('/medicines/import', [MedicineTransferController::class, 'create'])->name('medicines.import');
         Route::post('/medicines/import', [MedicineTransferController::class, 'store'])->name('medicines.import.store');
         Route::get('/medicines/import/template', [MedicineTransferController::class, 'template'])->name('medicines.import.template');
@@ -77,6 +79,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     });
 
     Route::middleware('permission:purchase.create,stock.adjust')->group(function () {
+        Route::get('/stock', StockController::class)->name('stock.index');
         Route::resource('batches', BatchController::class)->only(['index', 'show']);
     });
 
@@ -123,6 +126,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         Route::get('/expiry', [ExpiryController::class, 'index'])->name('expiry.index');
         Route::post('/expiry/check', [ExpiryController::class, 'check'])->name('expiry.check');
         Route::post('/expiry/write-off', [ExpiryController::class, 'writeOff'])->name('expiry.write-off');
+        Route::get('/adjustments/batches', [AdjustmentController::class, 'batches'])->name('adjustments.batches');
         Route::resource('adjustments', AdjustmentController::class)->only(['index', 'store']);
     });
 

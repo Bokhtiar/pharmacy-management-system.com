@@ -8,6 +8,11 @@ use Illuminate\Validation\Rule;
 
 class MasterRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()->can($this->route('type')->permission()->value);
+    }
+
     /**
      * @return array<string, list<mixed>>
      */

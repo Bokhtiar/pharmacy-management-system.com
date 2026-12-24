@@ -73,6 +73,16 @@ class Medicine extends Model
     }
 
     /**
+     * The latest purchase, used to suggest prices and the supplier.
+     *
+     * @return HasOne<PurchaseItem, $this>
+     */
+    public function lastPurchaseItem(): HasOne
+    {
+        return $this->hasOne(PurchaseItem::class)->latestOfMany();
+    }
+
+    /**
      * Add "stock_base": the base units that may be sold today.
      *
      * @param  Builder<$this>  $query

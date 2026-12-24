@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PermissionCode;
 use App\Http\Requests\UpdateRolesRequest;
 use App\Models\Permission;
 use App\Models\Role;
@@ -13,9 +14,15 @@ class RoleController extends Controller
 {
     public function edit(): View
     {
+        $ids = Permission::pluck('id', 'code');
+
         return view('roles.edit', [
             'roles' => Role::with('permissions')->orderBy('id')->get(),
-            'permissions' => Permission::orderBy('module')->orderBy('id')->get(),
+            'permissionIds' => $ids,
+            // In the order of the sidebar.
+            'groups' => collect(['Counter', 'Inventory', 'Purchasing', 'Office'])->mapWithKeys(fn (string $group): array => [
+                $group => array_filter(PermissionCode::cases(), fn (PermissionCode $code): bool => $code->group() === $group && $ids->has($code->value)),
+            ]),
         ]);
     }
 

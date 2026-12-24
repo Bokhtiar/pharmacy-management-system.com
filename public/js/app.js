@@ -12,8 +12,11 @@ document.addEventListener('submit', (event) => {
         return;
     }
 
-    form.querySelectorAll('button[type="submit"]').forEach((button) => {
-        button.disabled = true;
+    // Wait a moment: a button that is disabled right away does not send its own value.
+    setTimeout(() => {
+        form.querySelectorAll('button[type="submit"]').forEach((button) => {
+            button.disabled = true;
+        });
     });
 });
 
@@ -22,6 +25,39 @@ window.addEventListener('pageshow', () => {
     document.querySelectorAll('button[type="submit"]').forEach((button) => {
         button.disabled = false;
     });
+});
+
+document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-open-sidebar]')) document.body.classList.add('sidebar-open');
+    if (event.target.closest('[data-close-sidebar], .nav-link')) document.body.classList.remove('sidebar-open');
+
+    const menuButton = event.target.closest('[data-user-menu]');
+    const menuPanel = document.querySelector('[data-user-menu-panel]');
+    if (!menuPanel) return;
+
+    if (menuButton) {
+        const open = menuPanel.hidden;
+        menuPanel.hidden = !open;
+        menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+        return;
+    }
+
+    if (!event.target.closest('[data-user-menu-panel]')) {
+        menuPanel.hidden = true;
+        document.querySelector('[data-user-menu]')?.setAttribute('aria-expanded', 'false');
+    }
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+
+    const menuPanel = document.querySelector('[data-user-menu-panel]');
+    const menuButton = document.querySelector('[data-user-menu]');
+    if (!menuPanel || menuPanel.hidden) return;
+
+    menuPanel.hidden = true;
+    menuButton?.setAttribute('aria-expanded', 'false');
+    menuButton?.focus();
 });
 
 // Dialogs

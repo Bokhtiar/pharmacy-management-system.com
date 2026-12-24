@@ -10,27 +10,30 @@
 <body>
     <a class="skip-link" href="#content">Skip to content</a>
     <div class="shell">
+        <button class="sidebar-backdrop" type="button" data-close-sidebar aria-label="Close menu"></button>
         @include('layouts.sidebar')
-        <main id="content" class="content">
-            <h1>@yield('title')</h1>
+        <div class="main">
+            @include('layouts.navbar')
+            <main id="content" class="content">
+                @if (session('status'))
+                    <div class="alert alert-success" role="status">{{ session('status') }}</div>
+                @endif
 
-            @if (session('status'))
-                <div class="alert alert-success" role="status">{{ session('status') }}</div>
-            @endif
+                @if ($errors->any())
+                    <div class="alert alert-error" role="alert">
+                        <ul>
+                            @foreach (array_unique($errors->all()) as $message)
+                                <li>{{ $message }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-            @if ($errors->any())
-                <div class="alert alert-error" role="alert">
-                    <ul>
-                        @foreach (array_unique($errors->all()) as $message)
-                            <li>{{ $message }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            @yield('content')
-        </main>
+                @yield('content')
+            </main>
+        </div>
     </div>
+    @stack('dialogs')
     <script src="{{ asset('js/app.js') }}" defer></script>
     @stack('scripts')
 </body>

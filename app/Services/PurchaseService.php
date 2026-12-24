@@ -14,6 +14,7 @@ use App\Models\Purchase;
 use App\Models\PurchaseItem;
 use App\Models\PurchaseOrder;
 use App\Models\User;
+use App\Support\DocumentNumber;
 use App\Support\Money;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -42,7 +43,7 @@ class PurchaseService
             $discount = Money::cents($data['discount_amount'] ?? 0);
             $tax = Money::cents($data['tax_amount'] ?? 0);
             $grandTotal = $subtotal - $discount + $tax;
-            $paid = Money::cents($data['paid_amount'] ?? 0);
+            $paid = ($data['pay_full'] ?? false) ? $grandTotal : Money::cents($data['paid_amount'] ?? 0);
 
             if ($discount > $subtotal) {
                 throw BusinessRuleException::because('The discount is more than the subtotal.', 'discount_amount');
@@ -53,7 +54,8 @@ class PurchaseService
             }
 
             $purchase = Purchase::create([
-                ...Arr::only($data, ['invoice_no', 'supplier_id', 'purchase_order_id', 'purchase_date', 'notes']),
+                'invoice_no' => $data['invoice_no'] ?? DocumentNumber::placeholder(),
+                ...Arr::only($data, ['supplier_id', 'purchase_order_id', 'purchase_date', 'notes']),
                 'subtotal' => Money::fromCents($subtotal),
                 'discount_amount' => Money::fromCents($discount),
                 'tax_amount' => Money::fromCents($tax),
@@ -63,6 +65,11 @@ class PurchaseService
                 'status' => PurchaseStatus::Completed,
                 'created_by' => $actor->id,
             ]);
+
+            // Stock entered without a supplier invoice still needs a number.
+            if (! isset($data['invoice_no'])) {
+                DocumentNumber::assign($purchase, 'invoice_no', 'STK-');
+            }
 
             // What each line really costs after the invoice discount and tax.
             $lineCosts = Money::allocate($grandTotal, $lineTotals);
@@ -136,7 +143,8 @@ class PurchaseService
             ]);
         }
 
-        if (! $batch->expiry_date->isSameDay(Carbon::parse($line['expiry_date']))) {
+        // The day may differ, because packs often show only the month.
+        if (! $batch->expiry_date->isSameMonth(Carbon::parse($line['expiry_date']))) {
             throw BusinessRuleException::because("Batch {$batch->batch_number} already exists with expiry date {$batch->expiry_date->format('Y-m-d')}.", 'lines');
         }
 

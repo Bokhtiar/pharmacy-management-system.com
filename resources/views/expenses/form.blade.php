@@ -8,7 +8,7 @@
         @if ($expense->exists)
             @method('PUT')
         @endif
-        <x-select name="category_id" label="Category" :options="$categories" :value="$expense->category_id" required placeholder="Select" />
+        <x-select create="expense-categories" name="category_id" label="Category" :options="$categories" :value="$expense->category_id" required placeholder="Select" />
         <x-field name="amount" label="Amount" type="number" :value="$expense->amount" required min="0.01" step="0.01" />
         <x-select name="payment_method" label="Paid by" :options="\App\Enums\PaymentMethod::options(\App\Enums\PaymentMethod::forExpenses())" :value="$expense->payment_method?->value" required />
         <x-checkbox name="from_drawer" label="Cash is taken from my cash drawer" :checked="$expense->shift_id !== null" />

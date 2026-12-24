@@ -147,7 +147,8 @@ class PosTest extends TestCase
 
         // 100.00 - 5.00 + 5% VAT of 95.00 - 5.00
         $this->postJson(route('pos.quote'), ['lines' => $lines, 'invoice_discount' => '5'])->assertOk()->assertJsonPath('data.total', '94.75')->assertJsonPath('data.tax', '4.75');
-        $this->postJson(route('pos.quote'), ['lines' => $lines, 'invoice_discount' => '5.01'])->assertJsonValidationErrors('discount');
+        $this->postJson(route('pos.quote'), ['lines' => $lines, 'invoice_discount' => '5.01'])
+            ->assertJsonValidationErrors(['discount' => 'The discount is 10.01, but your role can give at most 10.00 on this bill (10.00% of 100.00).']);
         $this->sell($lines, '94.75', more: ['invoice_discount' => '5'])->assertCreated();
 
         $sale = Sale::sole();

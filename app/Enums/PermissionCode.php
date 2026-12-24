@@ -45,4 +45,43 @@ enum PermissionCode: string
             self::RoleManage => 'Manage role permissions and discount limits',
         };
     }
+
+    /**
+     * The sidebar group this permission belongs to.
+     */
+    public function group(): string
+    {
+        return match ($this) {
+            self::PosCreate, self::PosVoid, self::PosReturnNoInvoice => 'Counter',
+            self::CatalogManage, self::StockAdjust, self::StockAuditApprove => 'Inventory',
+            self::PurchaseCreate => 'Purchasing',
+            default => 'Office',
+        };
+    }
+
+    /**
+     * The sidebar menus this permission opens, with their icons. RoleManagementTest
+     * compares this with the real sidebar.
+     *
+     * @return array<string, string>
+     */
+    public function menus(): array
+    {
+        return match ($this) {
+            self::PosCreate => ['POS' => 'pos', 'Sales' => 'sales', 'Returns' => 'returns', 'Customers' => 'customers', 'Cash shifts' => 'shifts'],
+            self::PosVoid, self::PosReturnNoInvoice => [],
+            self::CatalogManage => ['Medicines' => 'medicines', 'System settings' => 'settings'],
+            self::StockAdjust => ['Stock' => 'stock', 'Expiry' => 'expiry', 'Adjustments' => 'adjustments', 'Stock audits' => 'audits'],
+            self::StockAuditApprove => ['Stock audits' => 'audits'],
+            self::PurchaseCreate => ['Stock' => 'stock', 'Purchases' => 'purchases', 'Purchase orders' => 'orders', 'Purchase returns' => 'purchase-returns', 'Suppliers' => 'suppliers'],
+            self::ExpenseManage => ['Expenses' => 'expenses', 'System settings' => 'settings'],
+            self::ReportView => ['Sales' => 'sales', 'Cash shifts' => 'shifts', 'Reports' => 'reports'],
+            self::ReportProfit => ['Reports' => 'reports'],
+            self::SettingsManage => ['System settings' => 'settings'],
+            self::AuditView => ['Audit logs' => 'audit', 'Login history' => 'history'],
+            self::BackupManage => ['Backups' => 'backups'],
+            self::UserManage => ['Staff' => 'staff'],
+            self::RoleManage => ['Roles' => 'roles'],
+        };
+    }
 }

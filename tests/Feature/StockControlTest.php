@@ -102,6 +102,28 @@ class StockControlTest extends TestCase
         $this->get(route('batches.show', $batch))->assertOk()->assertSee('Adjustment out');
     }
 
+    public function test_stock_can_be_removed_from_the_adjustments_page(): void
+    {
+        $this->stock($this->medicine, 10, 'EMPTY')->update(['qty_available' => 0]);
+        $batch = $this->stock($this->medicine, 30, 'KEEP', cost: '1.25');
+
+        $this->get(route('adjustments.index'))->assertOk()->assertSee('data-remove-stock', false);
+        $this->getJson(route('adjustments.batches', ['q' => $this->medicine->brand_name]))->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $batch->id)->assertJsonPath('data.0.stock', 30)->assertJsonPath('data.0.expired', false);
+        $this->getJson(route('adjustments.batches', ['q' => 'no such medicine']))->assertOk()->assertJsonCount(0, 'data');
+
+        $data = ['batch_id' => $batch->id, 'reason_type' => 'LOST', 'quantity' => 4];
+        $this->postJson(route('adjustments.store'), ['quantity' => 31] + $data)->assertUnprocessable();
+        $this->assertSame(30, $batch->fresh()->qty_available);
+
+        $this->postJson(route('adjustments.store'), $data)->assertCreated();
+        $this->assertSame(26, $batch->fresh()->qty_available);
+        $this->get(route('adjustments.index'))->assertSee('Stock removed. Loss: 5.00.');
+
+        $this->actingAsCashier();
+        $this->getJson(route('adjustments.batches'))->assertForbidden();
+    }
+
     public function test_an_approved_audit_makes_stock_match_the_count(): void
     {
         $rack = Rack::create(['code' => 'A-01']);

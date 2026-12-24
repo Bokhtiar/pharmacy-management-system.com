@@ -5,11 +5,41 @@ namespace App\Http\Requests\Purchasing;
 use App\Enums\PaymentMethod;
 use App\Http\Requests\Concerns\ValidatesMedicineLines;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class PurchaseRequest extends FormRequest
 {
     use ValidatesMedicineLines;
+
+    /**
+     * Packs usually show only the month of expiry ("2027-12"), which means the
+     * last day of that month. A pack without a batch number gets one based on it.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! is_array($this->input('lines'))) {
+            return;
+        }
+
+        $this->merge(['lines' => array_map(function (mixed $line): mixed {
+            if (! is_array($line)) {
+                return $line;
+            }
+
+            $expiry = $line['expiry_date'] ?? null;
+
+            if (is_string($expiry) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $expiry) === 1) {
+                $line['expiry_date'] = Carbon::createFromFormat('!Y-m', $expiry)->endOfMonth()->format('Y-m-d');
+            }
+
+            if (blank($line['batch_number'] ?? null) && is_string($line['expiry_date'] ?? null)) {
+                $line['batch_number'] = 'EXP-'.substr($line['expiry_date'], 0, 7);
+            }
+
+            return $line;
+        }, $this->input('lines'))]);
+    }
 
     /**
      * @return array<string, list<mixed>>
@@ -21,11 +51,12 @@ class PurchaseRequest extends FormRequest
         return [
             'supplier_id' => ['required', 'integer', Rule::exists('suppliers', 'id')->whereNull('deleted_at')],
             'purchase_order_id' => ['nullable', 'integer', Rule::exists('purchase_orders', 'id')],
-            'invoice_no' => ['required', 'string', 'max:60', Rule::unique('purchases')->where('supplier_id', $this->input('supplier_id'))],
+            'invoice_no' => ['nullable', 'string', 'max:60', Rule::unique('purchases')->where('supplier_id', $this->input('supplier_id'))],
             'purchase_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'discount_amount' => ['nullable', ...$money],
             'tax_amount' => ['nullable', ...$money],
             'paid_amount' => ['nullable', ...$money],
+            'pay_full' => ['sometimes', 'boolean'],
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)->only(PaymentMethod::forSuppliers())],
             'from_drawer' => ['sometimes', 'boolean'],
             'transaction_ref' => ['nullable', 'string', 'max:100'],

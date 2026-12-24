@@ -40,6 +40,9 @@
                         <td><span @class(['badge', 'badge-off' => ! $medicine->is_active])>{{ $medicine->is_active ? 'Active' : 'Inactive' }}</span></td>
                         <td>
                             <div class="actions">
+                                @can('purchase.create')
+                                    @if ($medicine->is_active)<a class="button button-secondary" href="{{ route('stock.index', ['add' => $medicine->id]) }}">Add stock</a>@endif
+                                @endcan
                                 <a class="button button-secondary" href="{{ route('medicines.edit', $medicine) }}">Edit</a>
                                 <x-delete-button :action="route('medicines.destroy', $medicine)" :confirm="'Delete '.$medicine->label().'?'" />
                             </div>

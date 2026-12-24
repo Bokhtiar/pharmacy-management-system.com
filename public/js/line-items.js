@@ -29,10 +29,31 @@ document.querySelectorAll('[data-line-items]').forEach((root) => {
             if (values[name] !== undefined && values[name] !== null) field.value = values[name];
         });
         row.querySelector('[data-field="medicine_id"]').value = medicine.id;
+        suggestPrices(row, medicine);
 
         body.append(row);
         refresh();
         return row;
+    }
+
+    /** Fill in the last buying price and MRP for the chosen unit, until the user types a price. */
+    function suggestPrices(row, medicine) {
+        const unitSelect = row.querySelector('[data-field="unit_id"]');
+        const fields = { price: row.querySelector('[data-field="purchase_price_per_unit"]'), mrp: row.querySelector('[data-field="mrp_per_unit"]') };
+        if (!medicine.last || !fields.price) return;
+
+        const fill = () => {
+            const { factor } = medicine.units.find((unit) => unit.id === Number(unitSelect.value));
+            Object.entries(fields).forEach(([name, field]) => {
+                if (field.dataset.typed === undefined) field.value = (medicine.last[name] * factor).toFixed(2);
+            });
+        };
+        Object.values(fields).forEach((field) => {
+            if (field.value !== '') field.dataset.typed = '';
+            field.addEventListener('input', () => { field.dataset.typed = ''; });
+        });
+        unitSelect.addEventListener('change', () => { fill(); refresh(); });
+        fill();
     }
 
     function refresh() {

@@ -17,7 +17,7 @@
             <p class="muted">You are logged in as {{ auth()->user()->role->name }}.</p>
         </div>
     @else
-        <h2>Today</h2>
+        <h2 class="section-label">Today</h2>
         <div class="tiles">
             <div class="card tile"><span>Net sales</span><strong>{{ $today['profit']['net_sales'] }}</strong><small>{{ $today['invoices'] }} invoices</small></div>
             @can('report.profit')

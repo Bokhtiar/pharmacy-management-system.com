@@ -53,16 +53,20 @@ const results = $('[data-results]');
 let searchTimer;
 let searchRequest;
 
+/** Two lines: name and price, then stock, rack and batch. */
 function medicineCard(medicine) {
     const unit = medicine.units.find((item) => item.default_sale) || medicine.units[0];
-    const card = el('button', { type: 'button', className: 'pos-medicine', disabled: medicine.stock <= 0 },
-        el('strong', { textContent: medicine.label }),
-        el('span', { className: 'muted', textContent: medicine.generic_name }),
-        el('span', { textContent: medicine.stock > 0 ? `${medicine.stock} ${medicine.base_unit} in stock${medicine.rack ? ` · Rack ${medicine.rack}` : ''}` : 'Out of stock' }));
+    const inStock = medicine.stock > 0;
+    const details = [medicine.rack && `Rack ${medicine.rack}`, medicine.batch && `Batch ${medicine.batch.number}, exp ${medicine.batch.expiry}`].filter(Boolean);
+    const stockRow = el('span', { className: 'pos-row' },
+        el('small', {}, el('span', { className: 'pos-stock', textContent: inStock ? `${medicine.stock} ${medicine.base_unit} in stock` : 'Out of stock' }), details.length ? ` · ${details.join(' · ')}` : ''));
+    if (medicine.is_controlled_drug) stockRow.append(el('span', { className: 'badge badge-warn', textContent: 'Prescription needed' }));
 
-    if (medicine.batch) card.append(el('span', { className: 'muted', textContent: `Batch ${medicine.batch.number}, exp ${medicine.batch.expiry}` }));
-    if (unit.price) card.append(el('strong', { textContent: medicine.units.map((item) => `${item.name} ${item.price}`).join(' · ') }));
-    if (medicine.is_controlled_drug) card.append(el('span', { className: 'badge badge-warn', textContent: 'Prescription needed' }));
+    const card = el('button', { type: 'button', className: 'pos-medicine', disabled: !inStock },
+        el('span', { className: 'pos-row' },
+            el('span', {}, el('strong', { textContent: medicine.label }), ' ', el('small', { textContent: medicine.generic_name })),
+            el('strong', { className: 'pos-price', textContent: unit.price ? medicine.units.map((item) => `${item.name} ${item.price}`).join(' · ') : '' })),
+        stockRow);
     card.addEventListener('click', () => addLine(medicine, unit.id));
     return card;
 }
@@ -197,10 +201,14 @@ function renderQuote(data) {
     });
     ['subtotal', 'discount', 'tax', 'total'].forEach((name) => { $(`[data-${name}]`).textContent = data[name]; });
     $('[data-prescription]').hidden = !data.needs_prescription;
+    const controlled = [...new Set(cart.lines.filter((line) => line.medicine.is_controlled_drug).map((line) => line.medicine.label))];
+    document.querySelectorAll('[data-prescription-reason]').forEach((node) => {
+        node.textContent = `${controlled.join(', ') || 'This cart'} cannot be sold without a prescription.`;
+    });
 }
 
 function updateButtons() {
-    $('[data-pay]').disabled = !quote || (quote.needs_prescription && !cart.prescription);
+    $('[data-pay]').disabled = !quote;
     $('[data-hold]').disabled = !quote;
 }
 
@@ -228,7 +236,8 @@ function setCustomer(customer) {
 
 function setPrescription(prescription) {
     cart.prescription = prescription;
-    $('[data-prescription-label]').textContent = prescription ? `${prescription.label} attached.` : 'None attached.';
+    $('[data-prescription]').classList.toggle('pos-rx-done', Boolean(prescription));
+    $('[data-prescription-label]').textContent = prescription ? `${prescription.label} attached. You can take payment.` : 'Attach one, then press Pay.';
     updateButtons();
 }
 
@@ -389,6 +398,10 @@ function updatePayment() {
 
 function openPayment() {
     if ($('[data-pay]').disabled) return;
+    if (quote.needs_prescription && !cart.prescription) {
+        $('[data-open-dialog="prescription-dialog"]').click();
+        return;
+    }
     requestId = crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
     payments.replaceChildren();
     showError('', $('[data-form-error]', payForm));

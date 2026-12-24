@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Catalog;
 
+use App\Enums\PermissionCode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalog\MedicineRequest;
 use App\Models\Manufacturer;
@@ -54,6 +55,11 @@ class MedicineController extends Controller
     {
         $medicine = $this->medicineService->create($request->validated());
 
+        // "Save and add stock" opens the stock popup for the new medicine.
+        if ($request->input('next') === 'stock' && $request->user()->hasPermission(PermissionCode::PurchaseCreate)) {
+            return redirect()->route('stock.index', ['add' => $medicine->id])->with('status', "{$medicine->label()} has been added. Now enter its stock.");
+        }
+
         return redirect()->route('medicines.index')->with('status', "{$medicine->label()} has been added.");
     }
 
@@ -83,9 +89,11 @@ class MedicineController extends Controller
     {
         $term = $request->validate(['q' => ['required', 'string', 'max:100']])['q'];
 
+        $withCost = $request->user()->hasPermission(PermissionCode::PurchaseCreate);
+
         return response()->json([
-            'data' => Medicine::with(['units', 'manufacturer'])->where('is_active', true)->search($term)
-                ->orderBy('brand_name')->limit(20)->get()->map(LineItems::medicine(...)),
+            'data' => Medicine::with(LineItems::RELATIONS)->where('is_active', true)->search($term)
+                ->orderBy('brand_name')->limit(20)->get()->map(fn (Medicine $medicine): array => LineItems::medicine($medicine, $withCost)),
         ]);
     }
 
@@ -93,7 +101,7 @@ class MedicineController extends Controller
     {
         return response()->json([
             'data' => Medicine::with(['units', 'manufacturer'])->alternativesTo($medicine)
-                ->orderBy('brand_name')->limit(20)->get()->map(LineItems::medicine(...)),
+                ->orderBy('brand_name')->limit(20)->get()->map(fn (Medicine $medicine): array => LineItems::medicine($medicine)),
         ]);
     }
 

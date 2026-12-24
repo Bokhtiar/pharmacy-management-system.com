@@ -20,9 +20,9 @@
             <x-field name="generic_name" label="Generic name" :value="$medicine->generic_name" required maxlength="255" />
             <x-field name="strength" label="Strength" :value="$medicine->strength" required maxlength="80" placeholder="500mg" />
             <x-select name="dosage_form" label="Dosage form" :options="collect(\App\Enums\DosageForm::cases())->mapWithKeys(fn ($form) => [$form->value => ucfirst(strtolower($form->value))])" :value="$medicine->dosage_form?->value" required placeholder="Select" />
-            <x-select name="manufacturer_id" label="Manufacturer" :options="$manufacturers" :value="$medicine->manufacturer_id" required placeholder="Select" />
-            <x-select name="category_id" label="Category" :options="$categories" :value="$medicine->category_id" required placeholder="Select" />
-            <x-select name="rack_id" label="Rack" :options="$racks" :value="$medicine->rack_id" placeholder="None" />
+            <x-select create="manufacturers" name="manufacturer_id" label="Manufacturer" :options="$manufacturers" :value="$medicine->manufacturer_id" required placeholder="Select" />
+            <x-select create="categories" name="category_id" label="Category" :options="$categories" :value="$medicine->category_id" required placeholder="Select" />
+            <x-select create="racks" name="rack_id" label="Rack" :options="$racks" :value="$medicine->rack_id" placeholder="None" />
             <x-field name="barcode" label="Barcode" :value="$medicine->barcode" maxlength="100" />
             <x-field name="reorder_level_base" label="Reorder level (base units)" type="number" :value="$medicine->reorder_level_base" required min="0" />
             <x-field name="default_tax_percent" label="VAT (%)" type="number" :value="$medicine->default_tax_percent" min="0" max="100" step="0.01" hint="Leave empty to use the shop's default VAT." />
@@ -50,6 +50,9 @@
 
         <p>
             <button type="submit" class="button">Save</button>
+            @if (! $medicine->exists && auth()->user()->can('purchase.create'))
+                <button type="submit" class="button button-secondary" name="next" value="stock">Save and add stock</button>
+            @endif
             <a class="button button-secondary" href="{{ route('medicines.index') }}">Cancel</a>
         </p>
     </form>

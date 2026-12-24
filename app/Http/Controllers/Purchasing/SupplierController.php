@@ -8,6 +8,7 @@ use App\Http\Requests\Purchasing\SupplierRequest;
 use App\Models\Supplier;
 use App\Services\SupplierService;
 use App\Support\Money;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,9 +32,13 @@ class SupplierController extends Controller
         return view('suppliers.form', ['supplier' => new Supplier(['opening_balance' => 0])]);
     }
 
-    public function store(SupplierRequest $request): RedirectResponse
+    public function store(SupplierRequest $request): RedirectResponse|JsonResponse
     {
         $supplier = $this->supplierService->create($request->validated(), $request->user());
+
+        if ($request->expectsJson()) {
+            return response()->json(['data' => ['id' => $supplier->id, 'label' => $supplier->name]], 201);
+        }
 
         return redirect()->route('suppliers.show', $supplier)->with('status', "{$supplier->name} has been added.");
     }

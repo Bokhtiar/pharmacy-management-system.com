@@ -3,6 +3,8 @@
 @section('title', 'Stock')
 
 @section('content')
+    @include('stock.tabs')
+
     <form method="GET" class="card inline-form" role="search">
         <x-field name="q" label="Search" type="search" :value="request('q')" placeholder="Medicine or batch number" maxlength="100" />
         <x-select name="state" label="Show" :options="\App\Http\Controllers\BatchController::STATES" :value="request('state')" placeholder="All batches" />

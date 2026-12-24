@@ -48,7 +48,9 @@ class SpreadsheetService
         return response()->streamDownload(function () use ($isCsv, $headings, $rows): void {
             $writer = $isCsv ? new CsvWriter : new XlsxWriter;
             $writer->openToFile('php://output');
-            $writer->addRow(Row::fromValues($headings, $isCsv ? null : (new Style)->setFontBold()));
+            $writer->addRow($isCsv
+                ? Row::fromValues($headings)
+                : Row::fromValuesWithStyle($headings, (new Style)->withFontBold(true)));
 
             foreach ($rows as $row) {
                 $writer->addRow(new Row(array_map(fn (string|int|float|null $value): Cell => $this->toCell($value, $isCsv), $row)));

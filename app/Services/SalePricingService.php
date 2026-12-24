@@ -93,8 +93,13 @@ class SalePricingService
         $limit = $actor->role->max_discount_percent;
         $discount = $cart['item_discount_total'] + $cart['invoice_discount'];
 
-        if ($discount * 10000 > $cart['subtotal'] * Money::cents($limit)) {
-            throw BusinessRuleException::because("Your role can give a discount of up to {$limit}%.", 'discount');
+        $allowed = intdiv($cart['subtotal'] * Money::cents($limit), 10000);
+
+        if ($discount > $allowed) {
+            throw BusinessRuleException::because(sprintf(
+                'The discount is %s, but your role can give at most %s on this bill (%s%% of %s). Lower the discount to continue.',
+                Money::fromCents($discount), Money::fromCents($allowed), $limit, Money::fromCents($cart['subtotal']),
+            ), 'discount');
         }
     }
 

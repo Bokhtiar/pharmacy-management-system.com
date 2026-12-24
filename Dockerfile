@@ -7,8 +7,8 @@ ARG GID=1000
 RUN groupmod -o -g ${GID} www-data && usermod -o -u ${UID} -g ${GID} www-data
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip libzip-dev \
-    && docker-php-ext-install pdo_mysql bcmath zip pcntl \
+    && apt-get install -y --no-install-recommends git unzip libzip-dev libicu-dev \
+    && docker-php-ext-install pdo_mysql bcmath zip pcntl intl \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 

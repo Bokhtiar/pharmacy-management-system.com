@@ -10,11 +10,17 @@ use App\Models\MedicineUnit;
  */
 final class LineItems
 {
+    /** Relations that medicine() reads. */
+    public const RELATIONS = ['units', 'manufacturer', 'lastPurchaseItem.unit', 'lastPurchaseItem.purchase'];
+
     /**
+     * @param  bool  $withCost  Include the last purchase prices. Only for users who may purchase.
      * @return array<string, mixed>
      */
-    public static function medicine(Medicine $medicine): array
+    public static function medicine(Medicine $medicine, bool $withCost = false): array
     {
+        $last = $withCost ? $medicine->lastPurchaseItem : null;
+
         return [
             'id' => $medicine->id,
             'label' => $medicine->label(),
@@ -27,6 +33,12 @@ final class LineItems
                 'default_sale' => $unit->is_default_sale_unit,
                 'default_purchase' => $unit->is_default_purchase_unit,
             ])->all(),
+            // Per base unit, so the form can suggest a price for any unit.
+            'last' => $last === null ? null : [
+                'price' => (float) $last->purchase_price_per_unit / $last->unit->conversion_factor,
+                'mrp' => (float) $last->mrp_per_unit / $last->unit->conversion_factor,
+                'supplier_id' => $last->purchase->supplier_id,
+            ],
         ];
     }
 

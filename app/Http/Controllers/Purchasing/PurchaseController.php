@@ -11,6 +11,7 @@ use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
 use App\Services\PurchaseService;
 use App\Support\LineItems;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -57,9 +58,18 @@ class PurchaseController extends Controller
         ]);
     }
 
-    public function store(PurchaseRequest $request, PurchaseService $purchaseService): RedirectResponse
+    /**
+     * Also answers the "Add stock" popup with JSON.
+     */
+    public function store(PurchaseRequest $request, PurchaseService $purchaseService): RedirectResponse|JsonResponse
     {
         $purchase = $purchaseService->receive($request->validated(), $request->user());
+
+        if ($request->expectsJson()) {
+            $request->session()->flash('status', 'Stock has been added.');
+
+            return response()->json(['data' => ['id' => $purchase->id]], 201);
+        }
 
         return redirect()->route('purchases.show', $purchase)->with('status', "Invoice {$purchase->invoice_no} has been received into stock.");
     }
