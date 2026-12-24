@@ -19,4 +19,20 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Database Backups
+    |--------------------------------------------------------------------------
+    |
+    | The filesystem disk (config/filesystems.php) and folder that backups are
+    | saved to. Use a cloud disk to keep copies outside this computer. The disk
+    | must be private, because a backup holds all customer data.
+    |
+    */
+
+    'backup' => [
+        'disk' => env('BACKUP_DISK', 'local'),
+        'folder' => env('BACKUP_FOLDER', 'backups'),
+    ],
+
 ];

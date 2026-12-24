@@ -51,6 +51,13 @@
         @can('settings.manage')
             <x-nav-link route="settings.edit" active="settings.*">Shop settings</x-nav-link>
         @endcan
+        @can('audit.view')
+            <x-nav-link route="audit-logs.index">Audit logs</x-nav-link>
+            <x-nav-link route="login-history.index">Login history</x-nav-link>
+        @endcan
+        @can('backup.manage')
+            <x-nav-link route="backups.index">Backups</x-nav-link>
+        @endcan
     </nav>
 
     <div class="sidebar-user">

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\BatchController;
@@ -143,6 +145,18 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         Route::get('/reports/{type}', [ReportController::class, 'show'])->name('reports.show');
         Route::get('/reports/{type}/export', [ReportController::class, 'export'])->name('reports.export');
         Route::get('/reports/{type}/print', [ReportController::class, 'print'])->name('reports.print');
+    });
+
+    Route::middleware('permission:audit.view')->group(function () {
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/login-history', [AuditLogController::class, 'logins'])->name('login-history.index');
+    });
+
+    Route::middleware('permission:backup.manage')->group(function () {
+        Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('/backups', [BackupController::class, 'store'])->middleware('throttle:6,1')->name('backups.store');
+        Route::get('/backups/{backup}/download', [BackupController::class, 'download'])->name('backups.download');
+        Route::post('/backups/{backup}/restore', [BackupController::class, 'restore'])->middleware('throttle:6,1')->name('backups.restore');
     });
 
     Route::resource('staff', StaffController::class)->except('show')->parameters(['staff' => 'staff'])->middleware('permission:user.manage');

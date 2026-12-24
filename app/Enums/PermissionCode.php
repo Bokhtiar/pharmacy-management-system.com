@@ -15,6 +15,8 @@ enum PermissionCode: string
     case ReportView = 'report.view';
     case ReportProfit = 'report.profit';
     case SettingsManage = 'settings.manage';
+    case AuditView = 'audit.view';
+    case BackupManage = 'backup.manage';
     case UserManage = 'user.manage';
     case RoleManage = 'role.manage';
 
@@ -37,6 +39,8 @@ enum PermissionCode: string
             self::ReportView => 'View reports and all cash shifts',
             self::ReportProfit => 'View profit reports',
             self::SettingsManage => 'Change shop settings',
+            self::AuditView => 'View audit logs and login history',
+            self::BackupManage => 'Create and download backups',
             self::UserManage => 'Manage staff accounts',
             self::RoleManage => 'Manage role permissions and discount limits',
         };

@@ -28,6 +28,10 @@ docker compose exec -u www-data app php artisan db:seed
 - phpMyAdmin: http://localhost:1301
 - Tests: `docker compose exec -u www-data app php artisan test`
 
+The `scheduler` container marks expired batches every hour and makes the daily backup at the time set in Shop settings. Backups are saved in `storage/app/private/backups`; uploaded logos, prescriptions and receipts in `storage/app` are not part of them.
+
+After an update, run `docker compose up -d --build`, then `docker compose exec -u www-data app php artisan migrate` and `db:seed` again. Seeding only adds what is missing.
+
 ## Contents
 
 - `CLAUDE.md`: project-wide instructions and workflow.

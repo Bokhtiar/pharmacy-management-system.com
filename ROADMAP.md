@@ -217,7 +217,7 @@
 ---
 
 ## Milestone 9: Admin Audit Trail, Automated Backups & Final Hardening
-**Status:** `[ ] Pending`  
+**Status:** `[x] Done`  
 **Tables:** `backup_logs`, `audit_logs` (UI), `user_login_logs` (UI)
 
 ### Scope
@@ -235,6 +235,6 @@
   - System Backup & Restore page (manual trigger, backup history list, download button).
 
 ### Definition of Done (Verify Before Commit)
-- [ ] Voided bills, no-invoice returns, stock adjustments, and role changes all show clear before/after diffs in Audit Logs.
-- [ ] Manual backup succeeds, creates a valid dump file, and logs size & status in `backup_logs`.
-- [ ] Full end-to-end smoke test passes: Purchase → POS Sale → Partial Return & Exchange → Due Collection → Cash Shift Close → Net P&L Report.
+- [x] Voided bills, no-invoice returns, stock adjustments, and role changes all show clear before/after diffs in Audit Logs.
+- [x] Manual backup succeeds, creates a valid dump file, and logs size & status in `backup_logs`.
+- [x] Full end-to-end smoke test passes: Purchase → POS Sale → Partial Return & Exchange → Due Collection → Cash Shift Close → Net P&L Report.

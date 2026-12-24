@@ -23,6 +23,28 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      # The first start installs all packages, so it may take several minutes.
+      test: ["CMD-SHELL", "curl -fsS http://localhost/up > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15m
+
+  # Runs the daily backup and the expiry check.
+  scheduler:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    restart: unless-stopped
+    entrypoint: ["runuser", "-u", "www-data", "--", "php", "artisan", "schedule:work"]
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      app:
+        condition: service_healthy
 
   db:
     image: mysql:8.4
