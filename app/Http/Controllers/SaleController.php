@@ -60,6 +60,6 @@ class SaleController extends Controller
     {
         abort_if($sale->status === SaleStatus::Hold, 404);
 
-        return $sale->load(['customer', 'cashier', 'shift', 'prescription', 'payments', 'items.medicine', 'items.batch', 'items.unit']);
+        return $sale->load(['customer', 'cashier', 'shift', 'prescription', 'payments', 'returns', 'items.medicine', 'items.batch', 'items.unit']);
     }
 }

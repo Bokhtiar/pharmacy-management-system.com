@@ -14,6 +14,9 @@
         <div class="actions">
             <a class="button" href="{{ route('sales.receipt', $sale) }}" target="_blank" rel="noopener">Receipt</a>
             <a class="button button-secondary" href="{{ route('sales.invoice', $sale) }}" target="_blank" rel="noopener">A4 invoice</a>
+            @if (in_array($sale->status, [\App\Enums\SaleStatus::Completed, \App\Enums\SaleStatus::PartialReturn], true))
+                @can('pos.create')<a class="button button-secondary" href="{{ route('sales.return', $sale) }}">Return / Exchange</a>@endcan
+            @endif
             @if ($sale->status === \App\Enums\SaleStatus::Completed && ! $sale->shift->closed_at)
                 @can('pos.void')
                     <button type="button" class="button button-danger" data-open-dialog="void-dialog">Void sale</button>
@@ -33,6 +36,11 @@
         </table>
         @include('sales.totals')
     </div>
+
+    @if ($sale->returns->isNotEmpty())
+        <h2>Returns</h2>
+        <ul>@foreach ($sale->returns as $return)<li><a href="{{ route('returns.show', $return) }}">{{ $return->return_no }}</a>: {{ $return->total_return_value }}</li>@endforeach</ul>
+    @endif
 
     <x-dialog id="void-dialog" title="Void {{ $sale->invoice_no }}" :open="$errors->hasAny(['reason', 'void'])">
         <p>The stock goes back, and the payment and any due are cancelled. Give {{ $sale->paid_amount }} back to the customer.</p>

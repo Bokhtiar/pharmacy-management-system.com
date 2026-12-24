@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\CustomerLedgerType;
 use App\Enums\PaymentMethod;
+use App\Enums\RefundMethod;
 use App\Enums\SaleStatus;
 use App\Enums\ShiftStatus;
 use App\Enums\SupplierLedgerType;
@@ -11,6 +12,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\CashRegisterShift;
 use App\Models\CustomerLedgerEntry;
 use App\Models\SalePayment;
+use App\Models\SaleReturn;
 use App\Models\SupplierLedgerEntry;
 use App\Models\User;
 use App\Support\Money;
@@ -98,6 +100,8 @@ class ShiftService
                 ->whereRelation('sale', fn ($query) => $query->where('shift_id', $shift->id)->whereIn('status', SaleStatus::sold()))->sum('amount')),
             'Due collected in cash' => Money::cents(CustomerLedgerEntry::where('shift_id', $shift->id)
                 ->where('entry_type', CustomerLedgerType::PaymentReceived)->where('payment_method', PaymentMethod::Cash)->sum('credit')),
+            'Refunded in cash' => -Money::cents(SaleReturn::where('shift_id', $shift->id)
+                ->whereIn('refund_method', [RefundMethod::Cash, RefundMethod::ExchangeWithCashBack])->sum('cash_refunded')),
             'Paid to suppliers in cash' => -Money::cents(SupplierLedgerEntry::where('shift_id', $shift->id)
                 ->where('entry_type', SupplierLedgerType::Payment)->where('payment_method', PaymentMethod::Cash)->sum('debit')),
         ];

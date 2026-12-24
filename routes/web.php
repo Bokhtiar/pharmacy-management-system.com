@@ -15,6 +15,7 @@ use App\Http\Controllers\Purchasing\PurchaseReturnController;
 use App\Http\Controllers\Purchasing\SupplierController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SaleReturnController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\ShopSettingController;
 use App\Http\Controllers\StaffController;
@@ -86,6 +87,17 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         Route::post('/pos/held', [PosController::class, 'hold'])->name('pos.hold');
         Route::delete('/pos/held/{sale}', [PosController::class, 'discard'])->name('pos.discard');
         Route::get('/customers/{customer}/prescriptions', [CustomerController::class, 'prescriptions'])->name('customers.prescriptions');
+    });
+
+    Route::middleware('permission:pos.create')->group(function () {
+        Route::get('/returns/batches', [SaleReturnController::class, 'batches'])->name('returns.batches');
+        Route::get('/sales/{sale}/return', [SaleReturnController::class, 'create'])->name('sales.return');
+        Route::post('/sales/{sale}/return', [SaleReturnController::class, 'store'])->name('sales.return.store');
+        Route::get('/returns/no-invoice', [SaleReturnController::class, 'createWithoutInvoice'])->name('returns.no-invoice');
+        Route::post('/returns/no-invoice', [SaleReturnController::class, 'storeWithoutInvoice'])->middleware('throttle:10,1')->name('returns.no-invoice.store');
+        Route::get('/returns', [SaleReturnController::class, 'index'])->name('returns.index');
+        Route::get('/returns/{return}', [SaleReturnController::class, 'show'])->name('returns.show');
+        Route::get('/returns/{return}/receipt', [SaleReturnController::class, 'receipt'])->name('returns.receipt');
     });
 
     Route::post('/sales/{sale}/void', [SaleController::class, 'void'])->middleware('permission:pos.void')->name('sales.void');

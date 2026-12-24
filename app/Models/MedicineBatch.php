@@ -52,6 +52,14 @@ class MedicineBatch extends Model
         return $this->expiry_date->lessThanOrEqualTo(today());
     }
 
+    /**
+     * Expired or blocked medicine must never go back on the shelf.
+     */
+    public function canRestock(): bool
+    {
+        return $this->status !== BatchStatus::Blocked && ! $this->isExpired();
+    }
+
     public function isSellable(): bool
     {
         return $this->status === BatchStatus::Active && $this->qty_available > 0 && ! $this->isExpired();

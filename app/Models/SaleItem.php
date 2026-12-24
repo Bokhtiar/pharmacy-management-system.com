@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'sale_id', 'medicine_id', 'batch_id', 'unit_id', 'qty_in_unit', 'qty_base', 'unit_price', 'cost_price_base_snapshot', 'discount_amount', 'tax_amount', 'line_total',
@@ -43,6 +44,14 @@ class SaleItem extends Model
     public function unit(): BelongsTo
     {
         return $this->belongsTo(MedicineUnit::class, 'unit_id');
+    }
+
+    /**
+     * @return HasMany<SaleReturnItem, $this>
+     */
+    public function returnItems(): HasMany
+    {
+        return $this->hasMany(SaleReturnItem::class);
     }
 
     /**

@@ -136,7 +136,7 @@
 ---
 
 ## Milestone 6: Sales Return, Partial Restock & Medicine Exchange (BD Counter Flow)
-**Status:** `[ ] Pending`  
+**Status:** `[x] Done`  
 **Tables:** `sale_returns`, `sale_return_items` (integrates `sales`, `sale_payments`, `medicine_batches`, `stock_movements`, `customer_ledger`, `audit_logs`)
 
 ### Scope
@@ -158,10 +158,10 @@
   - Exchange/Return receipt print + Return History page.
 
 ### Definition of Done (Verify Before Commit)
-- [ ] Returning `5` of `10` pcs with `restock = true` adds `+5` back to the exact original batch and marks original sale `PARTIAL_RETURN`.
-- [ ] Attempting to return `6` more pcs on the same invoice is blocked (`5 + 6 > 10`).
-- [ ] Exchange of ৳100 return for ৳150 new medicine records ৳100 `EXCHANGE_CREDIT` + ৳50 `CASH`, and shift `expected_cash` increases by **only ৳50**.
-- [ ] Exchange of ৳100 return for ৳70 new medicine refunds ৳30 cash and decreases shift `expected_cash` by **৳30**.
+- [x] Returning `5` of `10` pcs with `restock = true` adds `+5` back to the exact original batch and marks original sale `PARTIAL_RETURN`.
+- [x] Attempting to return `6` more pcs on the same invoice is blocked (`5 + 6 > 10`).
+- [x] Exchange of ৳100 return for ৳150 new medicine records ৳100 `EXCHANGE_CREDIT` + ৳50 `CASH`, and shift `expected_cash` increases by **only ৳50**.
+- [x] Exchange of ৳100 return for ৳70 new medicine refunds ৳30 cash and decreases shift `expected_cash` by **৳30**.
 
 ---
 

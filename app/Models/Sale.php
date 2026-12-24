@@ -54,6 +54,14 @@ class Sale extends Model
     }
 
     /**
+     * @return HasMany<SaleReturn, $this>
+     */
+    public function returns(): HasMany
+    {
+        return $this->hasMany(SaleReturn::class);
+    }
+
+    /**
      * @return HasMany<SalePayment, $this>
      */
     public function payments(): HasMany

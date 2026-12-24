@@ -10,6 +10,7 @@
             <x-nav-link route="sales.index" active="sales.*">Sales</x-nav-link>
         @endcanany
         @can('pos.create')
+            <x-nav-link route="returns.index" active="returns.*">Returns</x-nav-link>
             <x-nav-link route="customers.index" active="customers.*">Customers</x-nav-link>
         @endcan
         @canany(['pos.create', 'report.view'])
