@@ -9,6 +9,9 @@
         @can('role.manage')
             <x-nav-link route="roles.edit" active="roles.*">Roles</x-nav-link>
         @endcan
+        @can('settings.manage')
+            <x-nav-link route="settings.edit" active="settings.*">Shop settings</x-nav-link>
+        @endcan
     </nav>
 
     <div class="sidebar-user">

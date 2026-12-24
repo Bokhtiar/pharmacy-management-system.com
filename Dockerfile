@@ -72,6 +72,8 @@ fi
 cd "$APP"
 [ -f vendor/autoload.php ] || as_app composer install --no-interaction --no-scripts
 [ -f .env ] || configure_env
+# Uploaded logos are served through this link
+[ -L public/storage ] || as_app php artisan storage:link
 
 echo "==> Laravel is ready: ${SETUP_APP_URL}"
 exec docker-php-entrypoint "$@"

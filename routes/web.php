@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ShopSettingController;
 use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,5 +24,10 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     Route::middleware('permission:role.manage')->group(function () {
         Route::get('/roles', [RoleController::class, 'edit'])->name('roles.edit');
         Route::put('/roles', [RoleController::class, 'update'])->name('roles.update');
+    });
+
+    Route::middleware('permission:settings.manage')->group(function () {
+        Route::get('/settings', [ShopSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [ShopSettingController::class, 'update'])->name('settings.update');
     });
 });
