@@ -7,6 +7,15 @@
             <x-nav-link route="medicines.index" active="medicines.*">Medicines</x-nav-link>
             <x-nav-link route="masters.index" :params="['type' => 'manufacturers']" active="masters.*">Catalog setup</x-nav-link>
         @endcan
+        @canany(['purchase.create', 'stock.adjust'])
+            <x-nav-link route="batches.index" active="batches.*">Stock</x-nav-link>
+        @endcanany
+        @can('purchase.create')
+            <x-nav-link route="purchases.index" active="purchases.*">Purchases</x-nav-link>
+            <x-nav-link route="purchase-orders.index" active="purchase-orders.*">Purchase orders</x-nav-link>
+            <x-nav-link route="purchase-returns.index" active="purchase-returns.*">Purchase returns</x-nav-link>
+            <x-nav-link route="suppliers.index" active="suppliers.*">Suppliers</x-nav-link>
+        @endcan
         @can('user.manage')
             <x-nav-link route="staff.index" active="staff.*">Staff</x-nav-link>
         @endcan

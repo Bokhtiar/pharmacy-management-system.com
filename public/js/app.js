@@ -20,3 +20,11 @@ window.addEventListener('pageshow', () => {
         button.disabled = false;
     });
 });
+
+// Dialogs
+document.addEventListener('click', (event) => {
+    const opener = event.target.closest('[data-open-dialog]');
+    if (opener) document.getElementById(opener.dataset.openDialog).showModal();
+    if (event.target.closest('[data-close-dialog]')) event.target.closest('dialog').close();
+});
+document.querySelectorAll('dialog[data-open-on-load]').forEach((dialog) => dialog.showModal());

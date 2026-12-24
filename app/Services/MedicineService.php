@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Medicine;
 use App\Models\MedicineUnit;
+use App\Models\PurchaseOrderItem;
 use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +54,10 @@ class MedicineService
     public function delete(Medicine $medicine, User $actor, ?string $ipAddress): void
     {
         DB::transaction(function () use ($medicine, $actor, $ipAddress): void {
+            if ($medicine->batches()->where('qty_available', '>', 0)->exists()) {
+                throw BusinessRuleException::because("{$medicine->label()} still has stock and cannot be deleted. Make it inactive instead.", 'delete');
+            }
+
             $medicine->delete();
             $this->auditService->logAudit($actor->id, 'MEDICINE_DELETED', 'medicines', $medicine->id, ['name' => $medicine->label()], null, $ipAddress);
         });
@@ -93,7 +98,7 @@ class MedicineService
 
     private function isInUse(Medicine $medicine): bool
     {
-        return false;
+        return $medicine->batches()->exists() || PurchaseOrderItem::where('medicine_id', $medicine->id)->exists();
     }
 
     private function refuseUnitChange(MedicineUnit $unit): never

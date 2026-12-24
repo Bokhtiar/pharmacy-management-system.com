@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Requests\Purchasing;
+
+use App\Enums\PaymentMethod;
+use App\Http\Requests\Concerns\ValidatesMedicineLines;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class PurchaseRequest extends FormRequest
+{
+    use ValidatesMedicineLines;
+
+    /**
+     * @return array<string, list<mixed>>
+     */
+    public function rules(): array
+    {
+        $money = ['numeric', 'decimal:0,2', 'between:0,99999999'];
+
+        return [
+            'supplier_id' => ['required', 'integer', Rule::exists('suppliers', 'id')->whereNull('deleted_at')],
+            'purchase_order_id' => ['nullable', 'integer', Rule::exists('purchase_orders', 'id')],
+            'invoice_no' => ['required', 'string', 'max:60', Rule::unique('purchases')->where('supplier_id', $this->input('supplier_id'))],
+            'purchase_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'discount_amount' => ['nullable', ...$money],
+            'tax_amount' => ['nullable', ...$money],
+            'paid_amount' => ['nullable', ...$money],
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)->only(PaymentMethod::forSuppliers())],
+            'transaction_ref' => ['nullable', 'string', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            ...$this->medicineLineRules(),
+            'lines.*.batch_number' => ['required', 'string', 'max:80'],
+            'lines.*.mfg_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'lines.*.expiry_date' => ['required', 'date_format:Y-m-d', 'after:today'],
+            'lines.*.qty_in_unit' => ['required', 'integer', 'between:1,100000'],
+            'lines.*.bonus_qty_base' => ['nullable', 'integer', 'between:0,1000000'],
+            'lines.*.purchase_price_per_unit' => ['required', ...$money],
+            'lines.*.mrp_per_unit' => ['required', ...$money],
+            'lines.*.discount_amount' => ['nullable', ...$money],
+            'lines.*.tax_amount' => ['nullable', ...$money],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['invoice_no.unique' => 'This invoice number has already been entered for this supplier.'];
+    }
+}

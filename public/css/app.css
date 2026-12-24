@@ -92,3 +92,24 @@ input[type=radio] { width: 1.15rem; height: 1.15rem; accent-color: var(--brand);
 .toolbar { flex-wrap: wrap; }
 .actions { flex-wrap: wrap; }
 .number { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Medicine picker and line editor */
+.picker { position: relative; max-width: 36rem; }
+.picker-results { position: absolute; z-index: 5; right: 0; left: 0; max-height: 20rem; margin: 0; padding: .25rem; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / 15%); list-style: none; }
+.picker-results li.muted { padding: .5rem; }
+.picker-results button { width: 100%; padding: .5rem; border: 0; border-radius: 4px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.picker-results button:hover, .picker-results button:focus { background: #e6eeeb; }
+[data-line-items] { margin-bottom: 1rem; }
+[data-line-items] td { padding: .35rem; }
+[data-line-items] td input, [data-line-items] td select { min-width: 6.5rem; }
+.totals { display: grid; grid-template-columns: auto auto; justify-content: end; gap: .25rem 2rem; margin: 1rem 0; }
+.totals dt { font-weight: 600; }
+.totals dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0 0 1rem; }
+.details dt { color: var(--muted); font-size: .875rem; }
+.details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.badge-danger { background: #fbeaea; color: #7c1616; }
+.card + .card { margin-top: 1rem; }
+dialog { width: min(34rem, 94vw); max-height: 90vh; padding: 1.25rem; border: 1px solid var(--border); border-radius: 10px; color: inherit; }
+dialog::backdrop { background: rgb(0 0 0 / 45%); }
+dialog h2 { margin: 0; }

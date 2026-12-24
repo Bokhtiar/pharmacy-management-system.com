@@ -2,9 +2,14 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\BatchController;
 use App\Http\Controllers\Catalog\MasterController;
 use App\Http\Controllers\Catalog\MedicineController;
 use App\Http\Controllers\Catalog\MedicineTransferController;
+use App\Http\Controllers\Purchasing\PurchaseController;
+use App\Http\Controllers\Purchasing\PurchaseOrderController;
+use App\Http\Controllers\Purchasing\PurchaseReturnController;
+use App\Http\Controllers\Purchasing\SupplierController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ShopSettingController;
 use App\Http\Controllers\StaffController;
@@ -41,6 +46,23 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     Route::middleware('permission:catalog.manage,purchase.create,pos.create,stock.adjust')->group(function () {
         Route::get('/medicines/search', [MedicineController::class, 'search'])->name('medicines.search');
         Route::get('/medicines/{medicine}/alternatives', [MedicineController::class, 'alternatives'])->name('medicines.alternatives');
+    });
+
+    Route::middleware('permission:purchase.create')->group(function () {
+        Route::resource('suppliers', SupplierController::class);
+        Route::post('/suppliers/{supplier}/payments', [SupplierController::class, 'pay'])->name('suppliers.pay');
+
+        Route::post('/purchase-orders/low-stock', [PurchaseOrderController::class, 'fromLowStock'])->name('purchase-orders.low-stock');
+        Route::resource('purchase-orders', PurchaseOrderController::class)->except('destroy');
+        Route::patch('/purchase-orders/{purchase_order}/send', [PurchaseOrderController::class, 'send'])->name('purchase-orders.send');
+        Route::patch('/purchase-orders/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+
+        Route::resource('purchases', PurchaseController::class)->only(['index', 'create', 'store', 'show']);
+        Route::resource('purchase-returns', PurchaseReturnController::class)->only(['index', 'create', 'store', 'show']);
+    });
+
+    Route::middleware('permission:purchase.create,stock.adjust')->group(function () {
+        Route::resource('batches', BatchController::class)->only(['index', 'show']);
     });
 
     Route::resource('staff', StaffController::class)->except('show')->parameters(['staff' => 'staff'])->middleware('permission:user.manage');

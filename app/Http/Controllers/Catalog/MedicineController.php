@@ -10,6 +10,7 @@ use App\Models\MedicineCategory;
 use App\Models\MedicineUnit;
 use App\Models\Rack;
 use App\Services\MedicineService;
+use App\Support\LineItems;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,7 +85,7 @@ class MedicineController extends Controller
 
         return response()->json([
             'data' => Medicine::with(['units', 'manufacturer'])->where('is_active', true)->search($term)
-                ->orderBy('brand_name')->limit(20)->get()->map($this->summary(...)),
+                ->orderBy('brand_name')->limit(20)->get()->map(LineItems::medicine(...)),
         ]);
     }
 
@@ -92,28 +93,8 @@ class MedicineController extends Controller
     {
         return response()->json([
             'data' => Medicine::with(['units', 'manufacturer'])->alternativesTo($medicine)
-                ->orderBy('brand_name')->limit(20)->get()->map($this->summary(...)),
+                ->orderBy('brand_name')->limit(20)->get()->map(LineItems::medicine(...)),
         ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function summary(Medicine $medicine): array
-    {
-        return [
-            'id' => $medicine->id,
-            'label' => $medicine->label(),
-            'generic_name' => $medicine->generic_name,
-            'manufacturer' => $medicine->manufacturer->name,
-            'units' => $medicine->units->map(fn (MedicineUnit $unit): array => [
-                'id' => $unit->id,
-                'name' => $unit->unit_name,
-                'factor' => $unit->conversion_factor,
-                'default_sale' => $unit->is_default_sale_unit,
-                'default_purchase' => $unit->is_default_purchase_unit,
-            ]),
-        ];
     }
 
     /**

@@ -55,7 +55,7 @@
 ---
 
 ## Milestone 3: Suppliers, Purchase Orders, Stock-In & Batches
-**Status:** `[ ] Pending`  
+**Status:** `[x] Done`  
 **Tables:** `suppliers`, `purchase_orders`, `purchase_order_items`, `purchases`, `purchase_items`, `purchase_returns`, `purchase_return_items`, `supplier_ledger`, `medicine_batches`, `stock_movements`
 
 ### Scope
@@ -76,9 +76,9 @@
   - Purchase Return screen + Batch-wise Stock & Movement Ledger viewer.
 
 ### Definition of Done (Verify Before Commit)
-- [ ] Buying `2 Boxes` (`100 pcs/box`) + `10 bonus pcs` adds exactly `210` base units to `medicine_batches` and logs `+210` in `stock_movements`.
-- [ ] Supplier due updates accurately on credit purchase, partial payment, and purchase return.
-- [ ] Same supplier + same invoice no is blocked by unique constraint.
+- [x] Buying `2 Boxes` (`100 pcs/box`) + `10 bonus pcs` adds exactly `210` base units to `medicine_batches` and logs `+210` in `stock_movements`.
+- [x] Supplier due updates accurately on credit purchase, partial payment, and purchase return.
+- [x] Same supplier + same invoice no is blocked by unique constraint.
 
 ---
 

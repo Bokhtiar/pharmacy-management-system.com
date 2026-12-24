@@ -65,6 +65,35 @@ class Medicine extends Model
     }
 
     /**
+     * @return HasMany<MedicineBatch, $this>
+     */
+    public function batches(): HasMany
+    {
+        return $this->hasMany(MedicineBatch::class);
+    }
+
+    /**
+     * Add "stock_base": the base units that may be sold today.
+     *
+     * @param  Builder<$this>  $query
+     */
+    public function scopeWithStock(Builder $query): void
+    {
+        $query->withSum(['batches as stock_base' => fn (Builder $query) => $query->sellable()->reorder()], 'qty_available');
+    }
+
+    /**
+     * Active medicines at or below their reorder level.
+     *
+     * @param  Builder<$this>  $query
+     */
+    public function scopeLowStock(Builder $query): void
+    {
+        $query->withStock()->where('is_active', true)->where('reorder_level_base', '>=', MedicineBatch::sellable()->reorder()
+            ->selectRaw('COALESCE(SUM(qty_available), 0)')->whereColumn('medicine_batches.medicine_id', 'medicines.id'));
+    }
+
+    /**
      * Match the brand, the generic name or the exact barcode.
      *
      * @param  Builder<$this>  $query
