@@ -1,0 +1,57 @@
+# Local development only: change the passwords before using this anywhere else.
+services:
+  app:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    restart: unless-stopped
+    ports:
+      - "1300:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      # Only used to fill in .env when it is first created.
+      # Not named DB_*, because real DB_* variables would override phpunit.xml
+      # and make tests run against this database.
+      SETUP_APP_URL: http://localhost:1300
+      SETUP_DB_HOST: db
+      SETUP_DB_DATABASE: laravel
+      SETUP_DB_USERNAME: laravel
+      SETUP_DB_PASSWORD: secret
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: laravel
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ularavel -psecret --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1301:80"
+    environment:
+      PMA_HOST: db
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
