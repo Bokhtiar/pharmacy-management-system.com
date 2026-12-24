@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Catalog\MasterController;
+use App\Http\Controllers\Catalog\MedicineController;
+use App\Http\Controllers\Catalog\MedicineTransferController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ShopSettingController;
 use App\Http\Controllers\StaffController;
@@ -18,6 +21,27 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
+
+    Route::middleware('permission:catalog.manage')->group(function () {
+        Route::prefix('catalog/{type}')->name('masters.')->controller(MasterController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
+            Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+            Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        });
+
+        Route::get('/medicines/import', [MedicineTransferController::class, 'create'])->name('medicines.import');
+        Route::post('/medicines/import', [MedicineTransferController::class, 'store'])->name('medicines.import.store');
+        Route::get('/medicines/import/template', [MedicineTransferController::class, 'template'])->name('medicines.import.template');
+        Route::get('/medicines/export', [MedicineTransferController::class, 'export'])->name('medicines.export');
+        Route::resource('medicines', MedicineController::class)->except('show');
+    });
+
+    Route::middleware('permission:catalog.manage,purchase.create,pos.create,stock.adjust')->group(function () {
+        Route::get('/medicines/search', [MedicineController::class, 'search'])->name('medicines.search');
+        Route::get('/medicines/{medicine}/alternatives', [MedicineController::class, 'alternatives'])->name('medicines.alternatives');
+    });
 
     Route::resource('staff', StaffController::class)->except('show')->parameters(['staff' => 'staff'])->middleware('permission:user.manage');
 

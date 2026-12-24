@@ -11,11 +11,13 @@ use Symfony\Component\HttpFoundation\Response;
 class RequirePermission
 {
     /**
-     * Allow only users whose role has the permission; everyone else gets a 403.
+     * Allow users whose role has at least one of the permissions; everyone else gets a 403.
      */
-    public function handle(Request $request, Closure $next, string $permission): Response
+    public function handle(Request $request, Closure $next, string ...$permissions): Response
     {
-        Gate::authorize(PermissionCode::from($permission)->value);
+        $codes = array_map(fn (string $permission): string => PermissionCode::from($permission)->value, $permissions);
+
+        abort_unless(Gate::any($codes), Response::HTTP_FORBIDDEN);
 
         return $next($request);
     }

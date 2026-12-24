@@ -74,3 +74,21 @@ th, td { padding: .6rem .75rem; border-bottom: 1px solid var(--border); text-ali
     .shell { flex-direction: column; }
     .sidebar { flex-basis: auto; }
 }
+
+/* Catalog */
+.tabs { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.tabs a { padding: .5rem 1rem; color: var(--text); text-decoration: none; }
+.tabs a[aria-current] { border-bottom: 3px solid var(--brand); font-weight: 600; }
+.inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0 1rem; margin-bottom: 1rem; }
+.inline-form .field { flex: 1 1 10rem; }
+.inline-form .button { margin-bottom: 1rem; }
+.form-wide { max-width: 64rem; }
+fieldset { margin: 0 0 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; }
+legend { padding: 0 .35rem; font-weight: 600; }
+.unit-summary { font-weight: 600; }
+input[type=radio] { width: 1.15rem; height: 1.15rem; accent-color: var(--brand); }
+.badge-warn { background: #fdf0cf; color: #6b4a00; }
+.alert ul { margin: 0; padding-left: 1.1rem; }
+.toolbar { flex-wrap: wrap; }
+.actions { flex-wrap: wrap; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }

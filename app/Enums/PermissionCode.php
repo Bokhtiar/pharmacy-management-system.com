@@ -4,6 +4,7 @@ namespace App\Enums;
 
 enum PermissionCode: string
 {
+    case CatalogManage = 'catalog.manage';
     case PosCreate = 'pos.create';
     case PosVoid = 'pos.void';
     case PosReturnNoInvoice = 'pos.return_no_invoice';
@@ -23,6 +24,7 @@ enum PermissionCode: string
     public function description(): string
     {
         return match ($this) {
+            self::CatalogManage => 'Manage medicines, manufacturers, categories and racks',
             self::PosCreate => 'Create sales at the POS',
             self::PosVoid => 'Void completed sales',
             self::PosReturnNoInvoice => 'Accept returns without an invoice',

@@ -31,7 +31,7 @@
 ---
 
 ## Milestone 2: Medicine Catalog, Unit Conversion & Bulk Import
-**Status:** `[ ] Pending`  
+**Status:** `[x] Done`  
 **Tables:** `manufacturers`, `medicine_categories`, `racks`, `medicines`, `medicine_units`
 
 ### Scope
@@ -48,9 +48,9 @@
   - Bulk CSV/Excel Import modal.
 
 ### Definition of Done (Verify Before Commit)
-- [ ] Can create a medicine with Box (100), Strip (10), Piece (1) units and rack `A-01`.
-- [ ] Cannot save a medicine without a base unit (`conversion_factor = 1`).
-- [ ] Bulk CSV import creates medicines + units cleanly and rejects invalid rows without crashing.
+- [x] Can create a medicine with Box (100), Strip (10), Piece (1) units and rack `A-01`.
+- [x] Cannot save a medicine without a base unit (`conversion_factor = 1`).
+- [x] Bulk CSV import creates medicines + units cleanly and rejects invalid rows without crashing.
 
 ---
 
